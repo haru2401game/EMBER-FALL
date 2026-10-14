@@ -1493,7 +1493,6 @@ GameObject:
   - component: {fileID: 330585545}
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
-  - component: {fileID: 330585548}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1619,23 +1618,6 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!114 &330585548
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 330585543}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa53ff6b5684f6348b30274335d5921a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CameraController
-  target: {fileID: 0}
-  offset: {x: 0, y: 3, z: -5}
-  positionSmoothSpeed: 10
-  rotationSmoothSpeed: 10
-  lookAtHeight: 1.5
 --- !u!1001 &330685003
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7302,6 +7284,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1893861748}
+  - component: {fileID: 1893861749}
   m_Layer: 0
   m_Name: CameraRoot
   m_TagString: Untagged
@@ -7325,6 +7308,23 @@ Transform:
   - {fileID: 330585546}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1893861749
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1893861747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa53ff6b5684f6348b30274335d5921a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraController
+  target: {fileID: 192189092}
+  offset: {x: 0, y: 3, z: -5}
+  positionSmoothSpeed: 10
+  rotationSmoothSpeed: 10
+  lookAtHeight: 1.5
 --- !u!1001 &1895273309
 PrefabInstance:
   m_ObjectHideFlags: 0
