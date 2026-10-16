@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -25,11 +26,15 @@ public class PlayerStateController : MonoBehaviour
         // アクション
         Attack,
         Dodge,
+        Hurt,
         Dead
     }
 
     [Header("参照設定")]
     [SerializeField] private Animator animator;
+
+    [Header("攻撃判定")]
+    [SerializeField] private PlayerWeaponHitbox weaponHitbox;
 
     [Header("接地判定")]
     [SerializeField] private float groundCheckDistance = 0.15f;
@@ -60,6 +65,7 @@ public class PlayerStateController : MonoBehaviour
     [Header("アクションアニメーション名")]
     [SerializeField] private string attackStateName = "Attack";
     [SerializeField] private string dodgeStateName = "Dodge";
+    [SerializeField] private string hurtStateName = "Hurt";
     [SerializeField] private string deadStateName = "Dead";
 
     private Rigidbody rb;
@@ -69,6 +75,7 @@ public class PlayerStateController : MonoBehaviour
     private bool isInitialized;
     private bool isGrounded;
     private bool isAttacking;
+    private bool isTakingDamage;
 
     private Vector2 moveInput;
 
@@ -104,8 +111,15 @@ public class PlayerStateController : MonoBehaviour
 
         animator.applyRootMotion = false;
 
-        // Animator State名からハッシュを取得
         attackStateHash = Animator.StringToHash(attackStateName);
+
+        if (weaponHitbox == null)
+        {
+            weaponHitbox =
+                GetComponentInChildren<PlayerWeaponHitbox>(true);
+        }
+
+        weaponHitbox?.EndAttack();
     }
 
     private void Update()
@@ -114,10 +128,9 @@ public class PlayerStateController : MonoBehaviour
         CheckGrounded();
         ReadAttackInput();
 
-        // 攻撃アニメーションの終了を確認
         CheckAttackAnimationEnd();
+        CheckHurtAnimationEnd();
 
-        // 現在の入力と物理状態からStateを更新
         UpdateState();
     }
 
@@ -150,13 +163,11 @@ public class PlayerStateController : MonoBehaviour
     /// </summary>
     public void StartAttack()
     {
-        // 攻撃中は再度攻撃を開始しない
-        if (isAttacking)
+        if (isAttacking || isTakingDamage)
         {
             return;
         }
 
-        // 死亡中は攻撃できない
         if (currentState == PlayerState.Dead)
         {
             return;
@@ -164,6 +175,8 @@ public class PlayerStateController : MonoBehaviour
 
         isAttacking = true;
         attackStateStarted = false;
+
+        weaponHitbox?.BeginAttack();
 
         ChangeState(PlayerState.Attack);
     }
@@ -178,7 +191,6 @@ public class PlayerStateController : MonoBehaviour
             return;
         }
 
-        // 攻撃アニメーションへの遷移中は待機
         if (animator.IsInTransition(0))
         {
             return;
@@ -187,17 +199,14 @@ public class PlayerStateController : MonoBehaviour
         AnimatorStateInfo stateInfo =
             animator.GetCurrentAnimatorStateInfo(0);
 
-        // 攻撃Stateに入るまでは終了判定しない
         if (stateInfo.fullPathHash != attackStateHash &&
             !stateInfo.IsName(attackStateName))
         {
             return;
         }
 
-        // 攻撃Stateに入ったことを記録
         attackStateStarted = true;
 
-        // normalizedTimeが1以上なら1周分の再生が終了
         if (stateInfo.normalizedTime >= 1f)
         {
             EndAttack();
@@ -205,7 +214,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// 攻撃を終了し、通常のState判定に戻す
+    /// 攻撃を終了する
     /// </summary>
     public void EndAttack()
     {
@@ -217,7 +226,7 @@ public class PlayerStateController : MonoBehaviour
         isAttacking = false;
         attackStateStarted = false;
 
-        // 次のUpdateでIdle・Move・Jump・Fallを再判定する
+        weaponHitbox?.EndAttack();
     }
 
     /// <summary>
@@ -225,19 +234,21 @@ public class PlayerStateController : MonoBehaviour
     /// </summary>
     private void UpdateState()
     {
-        // 死亡Stateを最優先に維持する
         if (currentState == PlayerState.Dead)
         {
             return;
         }
 
-        // 攻撃中はほかのStateに切り替えない
+        if (isTakingDamage)
+        {
+            return;
+        }
+
         if (isAttacking)
         {
             return;
         }
 
-        // 空中状態を判定する
         if (!isGrounded)
         {
             if (rb.linearVelocity.y > verticalVelocityThreshold)
@@ -252,19 +263,17 @@ public class PlayerStateController : MonoBehaviour
             return;
         }
 
-        // 入力がなければIdle
         if (moveInput.sqrMagnitude <= 0f)
         {
             ChangeState(PlayerState.Idle);
             return;
         }
 
-        // 入力方向から8方向のStateを取得
         ChangeState(GetMoveState(moveInput));
     }
 
     /// <summary>
-    /// WASDの入力方向に応じてStateを取得する
+    /// 入力方向から8方向のStateを取得する
     /// </summary>
     private PlayerState GetMoveState(Vector2 input)
     {
@@ -337,7 +346,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// Stateを変更し、対応するアニメーションを再生する
+    /// Stateを変更してアニメーションを再生する
     /// </summary>
     private void ChangeState(PlayerState newState)
     {
@@ -413,6 +422,9 @@ public class PlayerStateController : MonoBehaviour
             case PlayerState.Dodge:
                 return dodgeStateName;
 
+            case PlayerState.Hurt:
+                return hurtStateName;
+
             case PlayerState.Dead:
                 return deadStateName;
 
@@ -426,14 +438,17 @@ public class PlayerStateController : MonoBehaviour
     /// </summary>
     public void SetState(PlayerState newState)
     {
-        // 死亡中はほかのStateに変更できない
         if (currentState == PlayerState.Dead)
         {
             return;
         }
 
-        // 攻撃中は攻撃以外のStateに変更できない
         if (isAttacking && newState != PlayerState.Attack)
+        {
+            return;
+        }
+
+        if (isTakingDamage && newState != PlayerState.Dead)
         {
             return;
         }
@@ -446,13 +461,84 @@ public class PlayerStateController : MonoBehaviour
 
         if (newState == PlayerState.Dead)
         {
-            isAttacking = false;
-            attackStateStarted = false;
+            Die();
+            return;
         }
 
         ChangeState(newState);
     }
 
+    /// <summary>
+    /// 被ダメージアニメーションを再生する
+    /// </summary>
+    public void PlayHurtAnimation()
+    {
+        if (currentState == PlayerState.Dead || isTakingDamage)
+        {
+            return;
+        }
+
+        isTakingDamage = true;
+
+        isAttacking = false;
+        attackStateStarted = false;
+
+        weaponHitbox?.EndAttack();
+
+        ChangeState(PlayerState.Hurt);
+    }
+
+    /// <summary>
+    /// 被ダメージアニメーションの終了を確認する
+    /// </summary>
+    private void CheckHurtAnimationEnd()
+    {
+        if (!isTakingDamage || animator == null)
+        {
+            return;
+        }
+
+        if (animator.IsInTransition(0))
+        {
+            return;
+        }
+
+        AnimatorStateInfo stateInfo =
+            animator.GetCurrentAnimatorStateInfo(0);
+
+        if (!stateInfo.IsName(hurtStateName))
+        {
+            return;
+        }
+
+        if (stateInfo.normalizedTime >= 1f)
+        {
+            isTakingDamage = false;
+        }
+    }
+
+    /// <summary>
+    /// 死亡状態にする
+    /// </summary>
+    public void Die()
+    {
+        if (currentState == PlayerState.Dead)
+        {
+            return;
+        }
+
+        isTakingDamage = false;
+        isAttacking = false;
+        attackStateStarted = false;
+
+        weaponHitbox?.EndAttack();
+
+        ChangeState(PlayerState.Dead);
+    }
+
+    /// <summary>
+    /// 接地判定用のGizmosを表示する
+    /// </summary>
     private void OnDrawGizmosSelected()
     {
         CapsuleCollider col = GetComponent<CapsuleCollider>();
