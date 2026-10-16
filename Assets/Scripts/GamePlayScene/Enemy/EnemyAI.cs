@@ -11,10 +11,20 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private EnemyWeaponHitbox weaponHitbox;
     [SerializeField] private Rigidbody rb;
 
+    [Header("索敵設定")]
+    [SerializeField, Min(0.1f)] private float detectionRange = 8f;
+
     [Header("移動設定")]
     [SerializeField] private float moveSpeed = 3.5f;
     [SerializeField] private float turnSpeed = 360f;
     [SerializeField] private float destinationUpdateInterval = 0.2f;
+
+    [Header("ランダム巡回設定")]
+    [SerializeField, Min(0.1f)] private float patrolRadius = 5f;
+    [SerializeField, Min(0.1f)] private float patrolPointReachDistance = 0.5f;
+    [SerializeField, Min(0f)] private float patrolMinWaitTime = 1f;
+    [SerializeField, Min(0f)] private float patrolMaxWaitTime = 3f;
+    [SerializeField, Min(0.1f)] private float patrolSampleRadius = 2f;
 
     [Header("攻撃設定")]
     [SerializeField] private float attackRange = 1.8f;
@@ -26,16 +36,23 @@ public class EnemyAI : MonoBehaviour
 
     private NavMeshAgent agent;
 
+    private Vector3 patrolCenter;
+    private bool hasPatrolDestination;
+    private bool isWaitingAtPatrolPoint;
+    private float patrolWaitEndTime;
+
     private float nextDestinationUpdateTime;
     private float lastAttackTime;
     private float attackStartTime;
     private float hurtStartTime;
 
+    private bool isPlayerDetected;
     private bool isAttacking;
     private bool isHitReacting;
     private bool isDead;
 
     public bool IsDead => isDead;
+    public bool IsPlayerDetected => isPlayerDetected;
 
     private void Awake()
     {
@@ -59,7 +76,11 @@ public class EnemyAI : MonoBehaviour
         }
 
         agent.speed = moveSpeed;
+        agent.angularSpeed = turnSpeed;
         agent.updateRotation = false;
+        agent.stoppingDistance = attackRange * 0.8f;
+
+        patrolCenter = transform.position;
 
         weaponHitbox?.EndAttack();
     }
@@ -71,12 +92,7 @@ public class EnemyAI : MonoBehaviour
 
     private void Update()
     {
-        if (isDead)
-        {
-            return;
-        }
-
-        if (target == null || !agent.isOnNavMesh)
+        if (isDead || !agent.isOnNavMesh)
         {
             return;
         }
@@ -117,10 +133,46 @@ public class EnemyAI : MonoBehaviour
             }
         }
 
-        RotateTowardsTarget();
+        // プレイヤーの感知判定
+        isPlayerDetected = false;
 
-        float distance =
-            Vector3.Distance(transform.position, target.position);
+        if (target != null)
+        {
+            float distance = Vector3.Distance(
+                transform.position,
+                target.position
+            );
+
+            isPlayerDetected = distance <= detectionRange;
+        }
+
+        if (isPlayerDetected)
+        {
+            HandleDetectedPlayer();
+        }
+        else
+        {
+            HandlePatrol();
+        }
+    }
+
+    // ========================================
+    // 索敵・追跡・攻撃
+    // ========================================
+
+    private void HandleDetectedPlayer()
+    {
+        if (target == null)
+        {
+            return;
+        }
+
+        RotateTowardsDirection(target.position - transform.position);
+
+        float distance = Vector3.Distance(
+            transform.position,
+            target.position
+        );
 
         if (distance <= attackRange)
         {
@@ -141,9 +193,149 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
-    private void RotateTowardsTarget()
+    private void ChaseTarget()
     {
-        Vector3 direction = target.position - transform.position;
+        agent.isStopped = false;
+
+        if (Time.time >= nextDestinationUpdateTime)
+        {
+            agent.SetDestination(target.position);
+
+            nextDestinationUpdateTime =
+                Time.time + destinationUpdateInterval;
+        }
+
+        animationController?.PlayMove();
+    }
+
+    // ========================================
+    // ランダム巡回
+    // ========================================
+
+    private void HandlePatrol()
+    {
+        // 攻撃範囲内で停止していた場合などに備える
+        agent.isStopped = false;
+
+        // 巡回地点で待機中
+        if (isWaitingAtPatrolPoint)
+        {
+            if (Time.time < patrolWaitEndTime)
+            {
+                animationController?.PlayIdle();
+                return;
+            }
+
+            isWaitingAtPatrolPoint = false;
+            hasPatrolDestination = false;
+        }
+
+        // 現在の巡回地点に到着したか確認
+        if (hasPatrolDestination &&
+            !agent.pathPending)
+        {
+            if (agent.pathStatus == NavMeshPathStatus.PathInvalid)
+            {
+                hasPatrolDestination = false;
+            }
+            else if (agent.hasPath &&
+                     agent.remainingDistance <=
+                     Mathf.Max(
+                         patrolPointReachDistance,
+                         agent.stoppingDistance
+                     ))
+            {
+                StartPatrolWait();
+                return;
+            }
+        }
+
+        // 次の巡回地点を選ぶ
+        if (!hasPatrolDestination)
+        {
+            if (!TrySetRandomPatrolDestination())
+            {
+                animationController?.PlayIdle();
+                return;
+            }
+        }
+
+        RotateTowardsDirection(agent.desiredVelocity);
+        animationController?.PlayMove();
+    }
+
+    private bool TrySetRandomPatrolDestination()
+    {
+        // ランダムな地点を何度か探す
+        for (int i = 0; i < 10; i++)
+        {
+            Vector2 randomCircle = Random.insideUnitCircle * patrolRadius;
+
+            Vector3 randomPosition = patrolCenter + new Vector3(
+                randomCircle.x,
+                0f,
+                randomCircle.y
+            );
+
+            if (!NavMesh.SamplePosition(
+                    randomPosition,
+                    out NavMeshHit hit,
+                    patrolSampleRadius,
+                    NavMesh.AllAreas))
+            {
+                continue;
+            }
+
+            // スポーン地点から遠く離れすぎないようにする
+            Vector3 offset = hit.position - patrolCenter;
+            offset.y = 0f;
+
+            if (offset.magnitude > patrolRadius + patrolSampleRadius)
+            {
+                continue;
+            }
+
+            if (!agent.SetDestination(hit.position))
+            {
+                continue;
+            }
+
+            hasPatrolDestination = true;
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private void StartPatrolWait()
+    {
+        hasPatrolDestination = false;
+        isWaitingAtPatrolPoint = true;
+
+        float minWait = Mathf.Min(
+            patrolMinWaitTime,
+            patrolMaxWaitTime
+        );
+
+        float maxWait = Mathf.Max(
+            patrolMinWaitTime,
+            patrolMaxWaitTime
+        );
+
+        patrolWaitEndTime =
+            Time.time + Random.Range(minWait, maxWait);
+
+        agent.isStopped = true;
+        animationController?.PlayIdle();
+    }
+
+    // ========================================
+    // 回転
+    // ========================================
+
+    private void RotateTowardsDirection(Vector3 direction)
+    {
         direction.y = 0f;
 
         if (direction.sqrMagnitude < 0.001f)
@@ -151,7 +343,8 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
-        Quaternion targetRotation = Quaternion.LookRotation(direction);
+        Quaternion targetRotation =
+            Quaternion.LookRotation(direction);
 
         transform.rotation = Quaternion.RotateTowards(
             transform.rotation,
@@ -160,19 +353,9 @@ public class EnemyAI : MonoBehaviour
         );
     }
 
-    private void ChaseTarget()
-    {
-        agent.isStopped = false;
-
-        if (Time.time >= nextDestinationUpdateTime)
-        {
-            agent.SetDestination(target.position);
-            nextDestinationUpdateTime =
-                Time.time + destinationUpdateInterval;
-        }
-
-        animationController?.PlayMove();
-    }
+    // ========================================
+    // 攻撃
+    // ========================================
 
     private void StartAttack()
     {
@@ -202,6 +385,10 @@ public class EnemyAI : MonoBehaviour
             agent.isStopped = false;
         }
     }
+
+    // ========================================
+    // 被ダメージ
+    // ========================================
 
     public void OnDamaged()
     {
@@ -235,6 +422,10 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
+    // ========================================
+    // 死亡
+    // ========================================
+
     public void OnDeath()
     {
         if (isDead)
@@ -242,15 +433,13 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
-        // 死亡状態にする
         isDead = true;
+        isPlayerDetected = false;
         isAttacking = false;
         isHitReacting = false;
 
-        // 攻撃判定を無効化
         weaponHitbox?.EndAttack();
 
-        // NavMeshAgentを停止
         if (agent.isOnNavMesh)
         {
             agent.isStopped = true;
@@ -259,22 +448,45 @@ public class EnemyAI : MonoBehaviour
 
         agent.enabled = false;
 
-        // Rigidbodyの速度をゼロにし、位置を固定する
         if (rb != null)
         {
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
+            // 物理演算が有効な場合のみ速度をリセットする
+            if (!rb.isKinematic)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
 
+            // 敵の位置を固定する
             rb.constraints |= RigidbodyConstraints.FreezePosition;
         }
 
-        // 死亡アニメーションを再生
         animationController?.PlayDeath();
 
         Debug.Log(
             $"{gameObject.name}: 死亡処理を開始しました。",
             this
         );
+    }
+
+    // ========================================
+    // デバッグ表示
+    // ========================================
+
+    private void OnDrawGizmosSelected()
+    {
+        // 索敵範囲
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, detectionRange);
+
+        // 巡回範囲
+        Gizmos.color = Color.cyan;
+
+        Vector3 center = Application.isPlaying
+            ? patrolCenter
+            : transform.position;
+
+        Gizmos.DrawWireSphere(center, patrolRadius);
     }
 
     private void OnDisable()

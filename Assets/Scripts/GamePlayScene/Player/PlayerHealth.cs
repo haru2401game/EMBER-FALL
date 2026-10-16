@@ -3,9 +3,13 @@ using UnityEngine;
 public class PlayerHealth : MonoBehaviour
 {
     [Header("HP設定")]
-    [SerializeField] private int maxHP = 100;
+    [SerializeField, Min(1)] private int maxHP = 100;
+
+    [Header("レベルアップ時のHP成長")]
+    [SerializeField, Min(0)] private int maxHPIncreasePerLevel = 20;
 
     [Header("参照")]
+    [SerializeField] private PlayerStats playerStats;
     [SerializeField] private PlayerStateController stateController;
     [SerializeField] private PlayerController playerController;
     [SerializeField] private Rigidbody rb;
@@ -19,7 +23,18 @@ public class PlayerHealth : MonoBehaviour
 
     private void Awake()
     {
-        currentHP = Mathf.Max(1, maxHP);
+        maxHP = Mathf.Max(1, maxHP);
+        currentHP = maxHP;
+
+        if (playerStats == null)
+        {
+            playerStats = GetComponent<PlayerStats>();
+        }
+
+        if (playerStats == null)
+        {
+            playerStats = FindFirstObjectByType<PlayerStats>();
+        }
 
         if (stateController == null)
         {
@@ -37,8 +52,70 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        SubscribeToPlayerStats();
+    }
+
+    private void OnDisable()
+    {
+        if (playerStats != null)
+        {
+            playerStats.OnLevelUp -= HandleLevelUp;
+        }
+    }
+
     /// <summary>
-    /// 外部からプレイヤーにダメージを与える
+    /// PlayerStatsのレベルアップイベントを購読する。
+    /// </summary>
+    private void SubscribeToPlayerStats()
+    {
+        if (playerStats == null)
+        {
+            playerStats = GetComponent<PlayerStats>();
+        }
+
+        if (playerStats == null)
+        {
+            playerStats = FindFirstObjectByType<PlayerStats>();
+        }
+
+        if (playerStats != null)
+        {
+            playerStats.OnLevelUp -= HandleLevelUp;
+            playerStats.OnLevelUp += HandleLevelUp;
+        }
+        else
+        {
+            Debug.LogWarning(
+                "PlayerStatsが見つかりません。レベルアップ時のHP成長は無効です。",
+                this
+            );
+        }
+    }
+
+    /// <summary>
+    /// レベルアップ時に最大HPを増やして全回復する。
+    /// </summary>
+    private void HandleLevelUp(int newLevel)
+    {
+        if (isDead)
+        {
+            return;
+        }
+
+        maxHP += maxHPIncreasePerLevel;
+        currentHP = maxHP;
+
+        Debug.Log(
+            $"レベルアップ！ Lv.{newLevel} / " +
+            $"最大HPが {maxHP} になりました。HPを全回復しました。",
+            this
+        );
+    }
+
+    /// <summary>
+    /// 外部からプレイヤーにダメージを与える。
     /// </summary>
     public void TakeDamage(int damage)
     {
@@ -50,8 +127,9 @@ public class PlayerHealth : MonoBehaviour
         currentHP = Mathf.Max(0, currentHP - damage);
 
         Debug.Log(
-            $"プレイヤーが {damage} ダメージを受けた。" +
-            $" HP: {currentHP}/{maxHP}"
+            $"プレイヤーが {damage} ダメージを受けた。 " +
+            $"HP: {currentHP}/{maxHP}",
+            this
         );
 
         if (currentHP <= 0)
@@ -65,7 +143,7 @@ public class PlayerHealth : MonoBehaviour
     }
 
     /// <summary>
-    /// プレイヤーの死亡処理
+    /// プレイヤーの死亡処理。
     /// </summary>
     private void Die()
     {
@@ -88,9 +166,9 @@ public class PlayerHealth : MonoBehaviour
             rb.linearVelocity = Vector3.zero;
         }
 
-        // 攻撃・移動アニメーションから死亡アニメーションへ
+        // 死亡アニメーションを再生
         stateController?.Die();
 
-        Debug.Log("プレイヤーが死亡しました。");
+        Debug.Log("プレイヤーが死亡しました。", this);
     }
 }

@@ -1,18 +1,29 @@
+
 using System.Collections;
 using UnityEngine;
 
 public class EnemyHealth : MonoBehaviour
 {
     [Header("HP設定")]
-    [SerializeField] private int maxHP = 100;
+    [SerializeField, Min(1)] private int maxHP = 100;
+
+    [Header("経験値設定")]
+    [SerializeField, Min(0)] private int experienceReward = 50;
 
     [Header("死亡設定")]
-    [SerializeField] private float deathFallbackDuration = 3f;
-    [SerializeField] private float destroyDelay = 0.2f;
+    [SerializeField, Min(0f)] private float deathFallbackDuration = 3f;
+    [SerializeField, Min(0f)] private float destroyDelay = 0.2f;
+
+    [Header("死亡エフェクト")]
+    [SerializeField] private GameObject deathEffectPrefab;
+    [SerializeField]
+    private Vector3 deathEffectOffset =
+        new Vector3(0f, 1f, 0f);
 
     [Header("参照")]
     [SerializeField] private EnemyAI enemyAI;
     [SerializeField] private EnemyAnimationController animationController;
+    [SerializeField] private PlayerStats playerStats;
 
     private int currentHP;
     private bool isDead;
@@ -20,10 +31,12 @@ public class EnemyHealth : MonoBehaviour
     public int CurrentHP => currentHP;
     public int MaxHP => maxHP;
     public bool IsDead => isDead;
+    public int ExperienceReward => experienceReward;
 
     private void Awake()
     {
-        currentHP = Mathf.Max(1, maxHP);
+        maxHP = Mathf.Max(1, maxHP);
+        currentHP = maxHP;
 
         if (enemyAI == null)
         {
@@ -33,12 +46,17 @@ public class EnemyHealth : MonoBehaviour
         if (animationController == null)
         {
             animationController =
-                GetComponentInChildren<EnemyAnimationController>();
+                GetComponentInChildren<EnemyAnimationController>(true);
+        }
+
+        if (playerStats == null)
+        {
+            playerStats = FindFirstObjectByType<PlayerStats>();
         }
     }
 
     /// <summary>
-    /// 外部から敵にダメージを与える
+    /// 外部から敵にダメージを与える。
     /// </summary>
     public void TakeDamage(int damage)
     {
@@ -51,7 +69,8 @@ public class EnemyHealth : MonoBehaviour
 
         Debug.Log(
             $"{gameObject.name} が {damage} ダメージを受けた。" +
-            $" HP: {currentHP}/{maxHP}"
+            $" HP: {currentHP}/{maxHP}",
+            this
         );
 
         if (currentHP <= 0)
@@ -64,6 +83,9 @@ public class EnemyHealth : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 敵の死亡処理。経験値付与は一度だけ実行する。
+    /// </summary>
     private void Die()
     {
         if (isDead)
@@ -72,20 +94,85 @@ public class EnemyHealth : MonoBehaviour
         }
 
         isDead = true;
+
+        // 死亡した瞬間にエフェクトを生成する。
+        PlayDeathEffect();
+
+        // 敵のAIを停止し、死亡アニメーションを再生する。
         enemyAI?.OnDeath();
 
-        Debug.Log($"{gameObject.name} が死亡しました。");
+        // プレイヤーに経験値を付与する。
+        GiveExperienceReward();
+
+        Debug.Log($"{gameObject.name} が死亡しました。", this);
 
         StartCoroutine(DeathRoutine());
     }
 
+    /// <summary>
+    /// 死亡時の血しぶきエフェクトを再生する。
+    /// </summary>
+    private void PlayDeathEffect()
+    {
+        if (deathEffectPrefab == null)
+        {
+            return;
+        }
+
+        Vector3 effectPosition =
+            transform.position + deathEffectOffset;
+
+        Instantiate(
+            deathEffectPrefab,
+            effectPosition,
+            Quaternion.identity
+        );
+    }
+
+    /// <summary>
+    /// プレイヤーに経験値を付与する。
+    /// </summary>
+    private void GiveExperienceReward()
+    {
+        if (experienceReward <= 0)
+        {
+            Debug.Log(
+                $"{gameObject.name} の獲得経験値は0です。",
+                this
+            );
+            return;
+        }
+
+        if (playerStats == null)
+        {
+            playerStats = FindFirstObjectByType<PlayerStats>();
+        }
+
+        if (playerStats == null)
+        {
+            Debug.LogWarning(
+                "PlayerStatsが見つからないため、経験値を付与できません。",
+                this
+            );
+            return;
+        }
+
+        playerStats.AddExperience(experienceReward);
+
+        Debug.Log(
+            $"{gameObject.name} を倒した！ " +
+            $"経験値 {experienceReward} を獲得。",
+            this
+        );
+    }
+
+    /// <summary>
+    /// 死亡アニメーション終了後に敵を削除する。
+    /// </summary>
     private IEnumerator DeathRoutine()
     {
         float elapsed = 0f;
 
-        // 死亡アニメーションが終了するまで待つ。
-        // ステート名の設定ミスなどで判定できない場合も、
-        // 一定時間後には削除する。
         while (elapsed < deathFallbackDuration)
         {
             if (animationController != null &&
@@ -98,7 +185,10 @@ public class EnemyHealth : MonoBehaviour
             yield return null;
         }
 
-        yield return new WaitForSeconds(destroyDelay);
+        if (destroyDelay > 0f)
+        {
+            yield return new WaitForSeconds(destroyDelay);
+        }
 
         Destroy(gameObject);
     }
