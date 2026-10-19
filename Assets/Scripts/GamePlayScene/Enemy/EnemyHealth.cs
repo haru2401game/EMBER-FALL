@@ -20,6 +20,12 @@ public class EnemyHealth : MonoBehaviour
     private Vector3 deathEffectOffset =
         new Vector3(0f, 1f, 0f);
 
+    [Header("ダメージポップアップ")]
+    [SerializeField] private DamageNumberPopup damageNumberPrefab;
+    [SerializeField]
+    private Vector3 damageNumberOffset =
+        new Vector3(0f, 2f, 0f);
+
     [Header("参照")]
     [SerializeField] private EnemyAI enemyAI;
     [SerializeField] private EnemyAnimationController animationController;
@@ -67,6 +73,9 @@ public class EnemyHealth : MonoBehaviour
 
         currentHP = Mathf.Max(0, currentHP - damage);
 
+        // ダメージ数値をポップアップ表示する。
+        ShowDamageNumber(damage);
+
         Debug.Log(
             $"{gameObject.name} が {damage} ダメージを受けた。" +
             $" HP: {currentHP}/{maxHP}",
@@ -81,6 +90,28 @@ public class EnemyHealth : MonoBehaviour
         {
             enemyAI?.OnDamaged();
         }
+    }
+
+    /// <summary>
+    /// ダメージ数値のポップアップを生成する。
+    /// </summary>
+    private void ShowDamageNumber(int damage)
+    {
+        if (damageNumberPrefab == null)
+        {
+            return;
+        }
+
+        Vector3 spawnPosition =
+            transform.position + damageNumberOffset;
+
+        DamageNumberPopup popup = Instantiate(
+            damageNumberPrefab,
+            spawnPosition,
+            Quaternion.identity
+        );
+
+        popup.Initialize(damage);
     }
 
     /// <summary>

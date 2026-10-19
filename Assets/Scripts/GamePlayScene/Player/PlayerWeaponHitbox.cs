@@ -5,11 +5,9 @@ using UnityEngine;
 [RequireComponent(typeof(Collider))]
 public class PlayerWeaponHitbox : MonoBehaviour
 {
-    [Header("攻撃設定")]
-    [SerializeField] private int damage = 25;
-
     [Header("参照")]
     [SerializeField] private Collider weaponCollider;
+    [SerializeField] private PlayerCombat playerCombat;
 
     private bool isAttackActive;
 
@@ -22,6 +20,11 @@ public class PlayerWeaponHitbox : MonoBehaviour
         if (weaponCollider == null)
         {
             weaponCollider = GetComponent<Collider>();
+        }
+
+        if (playerCombat == null)
+        {
+            playerCombat = GetComponentInParent<PlayerCombat>();
         }
 
         if (weaponCollider != null && !weaponCollider.isTrigger)
@@ -37,7 +40,7 @@ public class PlayerWeaponHitbox : MonoBehaviour
     }
 
     /// <summary>
-    /// 攻撃開始時に呼び出す
+    /// 攻撃開始時に呼び出す。
     /// </summary>
     public void BeginAttack()
     {
@@ -52,7 +55,7 @@ public class PlayerWeaponHitbox : MonoBehaviour
     }
 
     /// <summary>
-    /// 攻撃終了時に呼び出す
+    /// 攻撃終了時に呼び出す。
     /// </summary>
     public void EndAttack()
     {
@@ -71,7 +74,7 @@ public class PlayerWeaponHitbox : MonoBehaviour
             return;
         }
 
-        // 敵の子オブジェクトに接触しても、
+        // 敵の子オブジェクトに接触しても
         // 親にあるEnemyHealthを取得する
         EnemyHealth enemyHealth =
             other.GetComponentInParent<EnemyHealth>();
@@ -87,12 +90,22 @@ public class PlayerWeaponHitbox : MonoBehaviour
             return;
         }
 
-        enemyHealth.TakeDamage(damage);
+        if (playerCombat == null)
+        {
+            playerCombat = GetComponentInParent<PlayerCombat>();
+        }
 
-        Debug.Log(
-            $"武器が {other.name} に命中！ ダメージ: {damage}",
-            this
-        );
+        if (playerCombat == null)
+        {
+            Debug.LogError(
+                "PlayerWeaponHitbox: PlayerCombatが見つかりません。",
+                this
+            );
+            return;
+        }
+
+        // 実際のダメージ計算はPlayerCombatに任せる
+        playerCombat.ApplyDamage(enemyHealth);
     }
 
     private void OnDisable()

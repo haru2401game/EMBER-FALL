@@ -363,6 +363,8 @@ MonoBehaviour:
   destroyDelay: 0.2
   deathEffectPrefab: {fileID: 413390137657581023, guid: 9f3d0ee1f326c4742bb9116c535a849e, type: 3}
   deathEffectOffset: {x: 0, y: 2, z: 0}
+  damageNumberPrefab: {fileID: 6814029561285066208, guid: 3d84588f401fd03458ac6ae07c5413fd, type: 3}
+  damageNumberOffset: {x: 0, y: 2, z: 0}
   enemyAI: {fileID: 3016654097405908921}
   animationController: {fileID: 523245754831497253}
   playerStats: {fileID: 0}

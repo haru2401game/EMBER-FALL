@@ -931,6 +931,7 @@ GameObject:
   - component: {fileID: 192189098}
   - component: {fileID: 192189099}
   - component: {fileID: 192189100}
+  - component: {fileID: 192189101}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1045,7 +1046,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStateController
   animator: {fileID: 2010102229}
-  weaponHitbox: {fileID: 2101359049}
+  playerCombat: {fileID: 192189101}
   groundCheckDistance: 0.15
   verticalVelocityThreshold: 0.1
   transitionDuration: 0.15
@@ -1078,7 +1079,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHP: 100
   maxHPIncreasePerLevel: 20
-  playerStats: {fileID: 0}
+  playerStats: {fileID: 192189099}
   stateController: {fileID: 192189097}
   playerController: {fileID: 192189093}
   rb: {fileID: 192189095}
@@ -1116,6 +1117,20 @@ MonoBehaviour:
   levelUpEffectPrefab: {fileID: 9188330256774438702, guid: e1b67bc0557952042b16fa7cf1ffe2d1, type: 3}
   effectOffset: {x: 0, y: 0.2, z: 0}
   playerStats: {fileID: 192189099}
+--- !u!114 &192189101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 192189091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52b4ad95d89882144b9de55957d18273, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
+  playerStats: {fileID: 192189099}
+  weaponHitbox: {fileID: 2101359049}
 --- !u!1001 &208877144
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12310,8 +12325,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d92982864d0ed3442a9ed9b429cfb8c2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerWeaponHitbox
-  damage: 25
   weaponCollider: {fileID: 2101359046}
+  playerCombat: {fileID: 0}
 --- !u!1001 &2109577132
 PrefabInstance:
   m_ObjectHideFlags: 0

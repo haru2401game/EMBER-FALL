@@ -33,8 +33,8 @@ public class PlayerStateController : MonoBehaviour
     [Header("参照設定")]
     [SerializeField] private Animator animator;
 
-    [Header("攻撃判定")]
-    [SerializeField] private PlayerWeaponHitbox weaponHitbox;
+    [Header("戦闘処理")]
+    [SerializeField] private PlayerCombat playerCombat;
 
     [Header("接地判定")]
     [SerializeField] private float groundCheckDistance = 0.15f;
@@ -113,13 +113,22 @@ public class PlayerStateController : MonoBehaviour
 
         attackStateHash = Animator.StringToHash(attackStateName);
 
-        if (weaponHitbox == null)
+        if (playerCombat == null)
         {
-            weaponHitbox =
-                GetComponentInChildren<PlayerWeaponHitbox>(true);
+            playerCombat = GetComponent<PlayerCombat>();
         }
 
-        weaponHitbox?.EndAttack();
+        if (playerCombat == null)
+        {
+            Debug.LogError(
+                "PlayerStateController: PlayerCombatが見つかりません。",
+                this
+            );
+            enabled = false;
+            return;
+        }
+
+        playerCombat.EndAttack();
     }
 
     private void Update()
@@ -176,7 +185,7 @@ public class PlayerStateController : MonoBehaviour
         isAttacking = true;
         attackStateStarted = false;
 
-        weaponHitbox?.BeginAttack();
+        playerCombat?.BeginAttack();
 
         ChangeState(PlayerState.Attack);
     }
@@ -226,7 +235,7 @@ public class PlayerStateController : MonoBehaviour
         isAttacking = false;
         attackStateStarted = false;
 
-        weaponHitbox?.EndAttack();
+        playerCombat?.EndAttack();
     }
 
     /// <summary>
@@ -483,7 +492,7 @@ public class PlayerStateController : MonoBehaviour
         isAttacking = false;
         attackStateStarted = false;
 
-        weaponHitbox?.EndAttack();
+        playerCombat?.EndAttack();
 
         ChangeState(PlayerState.Hurt);
     }
@@ -531,7 +540,7 @@ public class PlayerStateController : MonoBehaviour
         isAttacking = false;
         attackStateStarted = false;
 
-        weaponHitbox?.EndAttack();
+        playerCombat?.EndAttack();
 
         ChangeState(PlayerState.Dead);
     }
