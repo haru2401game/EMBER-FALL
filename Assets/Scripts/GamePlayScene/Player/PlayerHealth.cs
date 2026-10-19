@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class PlayerHealth : MonoBehaviour
@@ -8,11 +9,20 @@ public class PlayerHealth : MonoBehaviour
     [Header("レベルアップ時のHP成長")]
     [SerializeField, Min(0)] private int maxHPIncreasePerLevel = 20;
 
+    [Header("ダメージポップアップ")]
+    [SerializeField] private DamageNumberPopup damageNumberPrefab;
+    [SerializeField]
+    private Vector3 damageNumberOffset =
+        new Vector3(0f, 2f, 0f);
+
     [Header("参照")]
     [SerializeField] private PlayerStats playerStats;
     [SerializeField] private PlayerStateController stateController;
     [SerializeField] private PlayerController playerController;
     [SerializeField] private Rigidbody rb;
+
+    [Header("ダメージ演出")]
+    [SerializeField] private DamageScreenEffect damageScreenEffect;
 
     private int currentHP;
     private bool isDead;
@@ -126,6 +136,12 @@ public class PlayerHealth : MonoBehaviour
 
         currentHP = Mathf.Max(0, currentHP - damage);
 
+        // 画面のダメージ演出
+        damageScreenEffect?.Play();
+
+        // ダメージ数値を表示
+        ShowDamageNumber(damage);
+
         Debug.Log(
             $"プレイヤーが {damage} ダメージを受けた。 " +
             $"HP: {currentHP}/{maxHP}",
@@ -140,6 +156,27 @@ public class PlayerHealth : MonoBehaviour
         {
             stateController?.PlayHurtAnimation();
         }
+    }
+
+    /// <summary>
+    /// ダメージポップアップを生成する。
+    /// </summary>
+    private void ShowDamageNumber(int damage)
+    {
+        if (damageNumberPrefab == null)
+        {
+            return;
+        }
+
+        Vector3 spawnPosition = transform.position + damageNumberOffset;
+
+        DamageNumberPopup popup = Instantiate(
+            damageNumberPrefab,
+            spawnPosition,
+            Quaternion.identity
+        );
+
+        popup.Initialize(damage);
     }
 
     /// <summary>
