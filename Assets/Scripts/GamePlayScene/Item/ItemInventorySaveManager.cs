@@ -1,4 +1,5 @@
 
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -10,6 +11,11 @@ public class ItemInventorySaveManager : MonoBehaviour
     [SerializeField] private ItemInventory inventory;
     [SerializeField] private PlayerStats playerStats;
     [SerializeField] private PlayerHealth playerHealth;
+
+    /// <summary>
+    /// インベントリの復元が完了したときに通知する。
+    /// </summary>
+    public event Action OnInventoryLoaded;
 
     private void Awake()
     {
@@ -54,17 +60,26 @@ public class ItemInventorySaveManager : MonoBehaviour
     /// </summary>
     public void LoadInventory()
     {
-        PlayerSaveData saveData = PlayerSaveData.Load();
-
-        if (saveData == null)
+        if (inventory == null)
         {
-            Debug.Log("アイテムの保存データがないため、初期状態にします。", this);
+            Debug.LogError("ItemInventoryが設定されていません。", this);
             return;
         }
 
-        inventory.LoadFromSaveData(saveData);
+        PlayerSaveData saveData = PlayerSaveData.Load();
 
-        Debug.Log("アイテム所持数を復元しました。", this);
+        if (saveData != null)
+        {
+            inventory.LoadFromSaveData(saveData);
+            Debug.Log("アイテム所持数を復元しました。", this);
+        }
+        else
+        {
+            Debug.Log("アイテムの保存データがないため、初期状態にします。", this);
+        }
+
+        // セーブデータの有無にかかわらず、復元処理の完了を通知する。
+        OnInventoryLoaded?.Invoke();
     }
 
     /// <summary>
@@ -80,7 +95,7 @@ public class ItemInventorySaveManager : MonoBehaviour
         if (saveData == null)
             saveData = new PlayerSaveData();
 
-        // 実行中のステータスを反映し、古い値による上書きを防ぐ。
+        // 現在のレベル・経験値を反映する。
         if (playerStats != null)
         {
             saveData.level = playerStats.Level;
@@ -88,13 +103,14 @@ public class ItemInventorySaveManager : MonoBehaviour
             saveData.totalExperience = playerStats.TotalExperience;
         }
 
+        // 現在のHPを反映する。
         if (playerHealth != null)
         {
             saveData.currentHP = playerHealth.CurrentHP;
             saveData.maxHP = playerHealth.MaxHP;
         }
 
-        // アイテム所持数を保存データへ反映する。
+        // アイテム所持数を反映する。
         inventory.WriteToSaveData(saveData);
 
         saveData.Save();
