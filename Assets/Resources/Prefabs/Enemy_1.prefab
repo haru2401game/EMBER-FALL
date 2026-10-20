@@ -201,6 +201,7 @@ GameObject:
   - component: {fileID: 523245754831497253}
   - component: {fileID: 2386846806845662659}
   - component: {fileID: 6219492103532506100}
+  - component: {fileID: 2280319177786534274}
   m_Layer: 0
   m_Name: Enemy_1
   m_TagString: Untagged
@@ -368,6 +369,21 @@ MonoBehaviour:
   enemyAI: {fileID: 3016654097405908921}
   animationController: {fileID: 523245754831497253}
   playerStats: {fileID: 0}
+--- !u!114 &2280319177786534274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4533776028450340551}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc01e0cab9ae1374c87e01d1ec7b708a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyItemDrop
+  itemPrefab: {fileID: 8365484043888494799, guid: 01a608d3b866af94b9e43a880ccac12c, type: 3}
+  dropChance: 1
+  dropHeight: 0.5
 --- !u!1 &7465107525573330372
 GameObject:
   m_ObjectHideFlags: 0

@@ -79,9 +79,8 @@ public class PlayerStateController : MonoBehaviour
 
     private Vector2 moveInput;
 
-    // 攻撃アニメーション終了判定用
+    // 攻撃アニメーションのState判定用
     private int attackStateHash;
-    private bool attackStateStarted;
 
     public PlayerState CurrentState => currentState;
     public bool IsGrounded => isGrounded;
@@ -124,6 +123,7 @@ public class PlayerStateController : MonoBehaviour
                 "PlayerStateController: PlayerCombatが見つかりません。",
                 this
             );
+
             enabled = false;
             return;
         }
@@ -144,7 +144,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// WASDの入力を取得する
+    /// WASDの入力を取得する。
     /// </summary>
     private void ReadMoveInput()
     {
@@ -157,7 +157,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// 左クリックで攻撃を開始する
+    /// 左クリックで攻撃を開始する。
     /// </summary>
     private void ReadAttackInput()
     {
@@ -168,7 +168,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// 攻撃を開始する
+    /// 攻撃を開始する。
     /// </summary>
     public void StartAttack()
     {
@@ -183,7 +183,6 @@ public class PlayerStateController : MonoBehaviour
         }
 
         isAttacking = true;
-        attackStateStarted = false;
 
         playerCombat?.BeginAttack();
 
@@ -191,7 +190,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// 攻撃アニメーションの終了を監視する
+    /// 攻撃アニメーションの終了を監視する。
     /// </summary>
     private void CheckAttackAnimationEnd()
     {
@@ -214,8 +213,6 @@ public class PlayerStateController : MonoBehaviour
             return;
         }
 
-        attackStateStarted = true;
-
         if (stateInfo.normalizedTime >= 1f)
         {
             EndAttack();
@@ -223,7 +220,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// 攻撃を終了する
+    /// 攻撃を終了する。
     /// </summary>
     public void EndAttack()
     {
@@ -233,13 +230,12 @@ public class PlayerStateController : MonoBehaviour
         }
 
         isAttacking = false;
-        attackStateStarted = false;
 
         playerCombat?.EndAttack();
     }
 
     /// <summary>
-    /// 入力と物理状態からStateを判定する
+    /// 入力と物理状態からStateを判定する。
     /// </summary>
     private void UpdateState()
     {
@@ -282,7 +278,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// 入力方向から8方向のStateを取得する
+    /// 入力方向から8方向のStateを取得する。
     /// </summary>
     private PlayerState GetMoveState(Vector2 input)
     {
@@ -335,7 +331,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// 接地状態を確認する
+    /// 接地状態を確認する。
     /// </summary>
     private void CheckGrounded()
     {
@@ -355,7 +351,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// Stateを変更してアニメーションを再生する
+    /// Stateを変更してアニメーションを再生する。
     /// </summary>
     private void ChangeState(PlayerState newState)
     {
@@ -386,7 +382,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// Stateに対応するAnimator State名を取得する
+    /// Stateに対応するAnimator State名を取得する。
     /// </summary>
     private string GetAnimationStateName(PlayerState state)
     {
@@ -443,7 +439,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// 外部クラスからStateを変更する
+    /// 外部クラスからStateを変更する。
     /// </summary>
     public void SetState(PlayerState newState)
     {
@@ -478,7 +474,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// 被ダメージアニメーションを再生する
+    /// 被ダメージアニメーションを再生する。
     /// </summary>
     public void PlayHurtAnimation()
     {
@@ -490,7 +486,6 @@ public class PlayerStateController : MonoBehaviour
         isTakingDamage = true;
 
         isAttacking = false;
-        attackStateStarted = false;
 
         playerCombat?.EndAttack();
 
@@ -498,7 +493,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// 被ダメージアニメーションの終了を確認する
+    /// 被ダメージアニメーションの終了を確認する。
     /// </summary>
     private void CheckHurtAnimationEnd()
     {
@@ -527,7 +522,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// 死亡状態にする
+    /// 死亡状態にする。
     /// </summary>
     public void Die()
     {
@@ -538,7 +533,6 @@ public class PlayerStateController : MonoBehaviour
 
         isTakingDamage = false;
         isAttacking = false;
-        attackStateStarted = false;
 
         playerCombat?.EndAttack();
 
@@ -546,7 +540,7 @@ public class PlayerStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// 接地判定用のGizmosを表示する
+    /// 接地判定用のGizmosを表示する。
     /// </summary>
     private void OnDrawGizmosSelected()
     {

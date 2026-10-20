@@ -1,3 +1,4 @@
+
 using System;
 using UnityEngine;
 
@@ -15,6 +16,9 @@ public class PlayerStats : MonoBehaviour
     [Header("攻撃力設定")]
     [SerializeField, Min(1)] private int initialAttackPower = 25;
     [SerializeField, Min(0)] private int attackPowerPerLevel = 5;
+
+    [Header("セーブ連携")]
+    [SerializeField] private PlayerHealth playerHealth;
 
     private int level;
     private int currentExperience;
@@ -46,11 +50,36 @@ public class PlayerStats : MonoBehaviour
     private void Awake()
     {
         maxLevel = Mathf.Max(1, maxLevel);
-        level = Mathf.Clamp(initialLevel, 1, maxLevel);
 
-        currentExperience = Mathf.Max(0, initialExperience);
-        totalExperience = currentExperience;
+        if (playerHealth == null)
+        {
+            playerHealth = GetComponent<PlayerHealth>();
+        }
 
+        // セーブデータが存在する場合は読み込む
+        PlayerSaveData saveData = PlayerSaveData.Load();
+
+        if (saveData != null)
+        {
+            level = Mathf.Clamp(saveData.level, 1, maxLevel);
+            currentExperience = Mathf.Max(0, saveData.currentExperience);
+            totalExperience = Mathf.Max(0, saveData.totalExperience);
+
+            Debug.Log(
+                $"プレイヤーデータを復元しました。Lv.{level} / " +
+                $"経験値: {currentExperience} / 累計: {totalExperience}",
+                this
+            );
+        }
+        else
+        {
+            // セーブデータがない場合は初期値を使用する
+            level = Mathf.Clamp(initialLevel, 1, maxLevel);
+            currentExperience = Mathf.Max(0, initialExperience);
+            totalExperience = currentExperience;
+        }
+
+        // 攻撃力は復元したレベルから再計算する
         attackPower = CalculateAttackPower();
     }
 
@@ -82,6 +111,10 @@ public class PlayerStats : MonoBehaviour
         );
 
         ProcessLevelUps();
+
+        // 経験値獲得後のステータスを保存する
+        SaveStats();
+
         NotifyStatsChanged();
     }
 
@@ -107,7 +140,6 @@ public class PlayerStats : MonoBehaviour
                 this
             );
 
-            // PlayerHealthなどにレベルアップを通知
             OnLevelUp?.Invoke(level);
         }
 
@@ -137,6 +169,36 @@ public class PlayerStats : MonoBehaviour
         return initialAttackPower +
                (level - 1) * attackPowerPerLevel;
     }
+
+    /// <summary>
+    /// ステータスをPlayerPrefsへ保存する。
+    /// HPのデータは既存の保存値を維持する。
+    /// </summary>
+
+    private void SaveStats()
+    {
+        PlayerSaveData saveData = PlayerSaveData.HasSaveData()
+            ? PlayerSaveData.Load()
+            : new PlayerSaveData();
+
+        if (saveData == null)
+            saveData = new PlayerSaveData();
+
+        // レベル・経験値
+        saveData.level = level;
+        saveData.currentExperience = currentExperience;
+        saveData.totalExperience = totalExperience;
+
+        // 現在のHPも最新状態に同期
+        if (playerHealth != null)
+        {
+            saveData.currentHP = playerHealth.CurrentHP;
+            saveData.maxHP = playerHealth.MaxHP;
+        }
+
+        saveData.Save();
+    }
+
 
     private void NotifyStatsChanged()
     {

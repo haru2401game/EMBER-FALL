@@ -934,7 +934,7 @@ GameObject:
   - component: {fileID: 192189101}
   m_Layer: 0
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1086,6 +1086,8 @@ MonoBehaviour:
   playerController: {fileID: 192189093}
   rb: {fileID: 192189095}
   damageScreenEffect: {fileID: 2097426707}
+  gameOverSceneName: GameOverScene
+  gameOverTransitionDelay: 1.5
 --- !u!114 &192189099
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1105,6 +1107,7 @@ MonoBehaviour:
   experienceGrowthRate: 1.5
   initialAttackPower: 25
   attackPowerPerLevel: 5
+  playerHealth: {fileID: 0}
 --- !u!114 &192189100
 MonoBehaviour:
   m_ObjectHideFlags: 0

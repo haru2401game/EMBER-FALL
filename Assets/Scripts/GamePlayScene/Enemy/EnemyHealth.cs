@@ -10,18 +10,29 @@ public class EnemyHealth : MonoBehaviour
     [Header("経験値設定")]
     [SerializeField, Min(0)] private int experienceReward = 50;
 
+    [Header("アイテムドロップ設定")]
+    [SerializeField] private GameObject itemPrefab;
+
+    [SerializeField, Range(0f, 1f)]
+    private float dropChance = 0.5f;
+
+    [SerializeField, Min(0f)]
+    private float dropHeight = 0.5f;
+
     [Header("死亡設定")]
     [SerializeField, Min(0f)] private float deathFallbackDuration = 3f;
     [SerializeField, Min(0f)] private float destroyDelay = 0.2f;
 
     [Header("死亡エフェクト")]
     [SerializeField] private GameObject deathEffectPrefab;
+
     [SerializeField]
     private Vector3 deathEffectOffset =
         new Vector3(0f, 1f, 0f);
 
     [Header("ダメージポップアップ")]
     [SerializeField] private DamageNumberPopup damageNumberPrefab;
+
     [SerializeField]
     private Vector3 damageNumberOffset =
         new Vector3(0f, 2f, 0f);
@@ -115,7 +126,7 @@ public class EnemyHealth : MonoBehaviour
     }
 
     /// <summary>
-    /// 敵の死亡処理。経験値付与は一度だけ実行する。
+    /// 敵の死亡処理。経験値付与とアイテムドロップは一度だけ実行する。
     /// </summary>
     private void Die()
     {
@@ -124,6 +135,7 @@ public class EnemyHealth : MonoBehaviour
             return;
         }
 
+        // 二重実行を防止するため、最初に死亡状態にする。
         isDead = true;
 
         // 死亡した瞬間にエフェクトを生成する。
@@ -135,9 +147,47 @@ public class EnemyHealth : MonoBehaviour
         // プレイヤーに経験値を付与する。
         GiveExperienceReward();
 
+        // 死亡した敵からアイテムをドロップさせる。
+        DropItem();
+
         Debug.Log($"{gameObject.name} が死亡しました。", this);
 
         StartCoroutine(DeathRoutine());
+    }
+
+    /// <summary>
+    /// 設定された確率でアイテムをドロップする。
+    /// </summary>
+    private void DropItem()
+    {
+        if (itemPrefab == null)
+        {
+            return;
+        }
+
+        // 0～1の乱数でドロップ判定を行う。
+        if (Random.value > dropChance)
+        {
+            Debug.Log(
+                $"{gameObject.name} はアイテムをドロップしませんでした。",
+                this
+            );
+            return;
+        }
+
+        Vector3 dropPosition =
+            transform.position + Vector3.up * dropHeight;
+
+        Instantiate(
+            itemPrefab,
+            dropPosition,
+            Quaternion.identity
+        );
+
+        Debug.Log(
+            $"{gameObject.name} がアイテムをドロップしました！",
+            this
+        );
     }
 
     /// <summary>
