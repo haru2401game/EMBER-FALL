@@ -1,6 +1,6 @@
-
 using System;
 using UnityEngine;
+using System.Collections.Generic;
 
 /// <summary>
 /// プレイヤーのセーブデータを管理する。
@@ -23,6 +23,10 @@ public class PlayerSaveData
     [Header("HP")]
     public int currentHP = 100;
     public int maxHP = 100;
+
+    [Header("アイテム所持数")]
+    public List<ItemCountSaveData> itemCounts =
+    new List<ItemCountSaveData>();
 
     /// <summary>
     /// セーブデータが存在するか確認する。
