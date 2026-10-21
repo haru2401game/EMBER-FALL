@@ -28,6 +28,9 @@ public class EnemyHealth : MonoBehaviour
     private Vector3 damageNumberOffset =
         new Vector3(0f, 2f, 0f);
 
+    [Header("死亡時のCollider設定")]
+    [SerializeField] private Collider[] colliders;
+
     [Header("参照")]
     [SerializeField] private EnemyAI enemyAI;
     [SerializeField] private EnemyAnimationController animationController;
@@ -66,6 +69,12 @@ public class EnemyHealth : MonoBehaviour
         if (enemyItemDrop == null)
         {
             enemyItemDrop = GetComponent<EnemyItemDrop>();
+        }
+
+        // 敵本体と子オブジェクトのColliderを取得する。
+        if (colliders == null || colliders.Length == 0)
+        {
+            colliders = GetComponentsInChildren<Collider>(true);
         }
     }
 
@@ -136,6 +145,9 @@ public class EnemyHealth : MonoBehaviour
         // 二重実行を防止するため、最初に死亡状態にする。
         isDead = true;
 
+        // 死亡した瞬間にColliderをTriggerに変更する。
+        EnableDeathTriggers();
+
         // 死亡した瞬間にエフェクトを生成する。
         PlayDeathEffect();
 
@@ -151,6 +163,27 @@ public class EnemyHealth : MonoBehaviour
         Debug.Log($"{gameObject.name} が死亡しました。", this);
 
         StartCoroutine(DeathRoutine());
+    }
+
+    /// <summary>
+    /// 死亡時に、敵に付いているColliderをすべてTriggerにする。
+    /// </summary>
+    private void EnableDeathTriggers()
+    {
+        if (colliders == null)
+        {
+            return;
+        }
+
+        foreach (Collider col in colliders)
+        {
+            if (col == null)
+            {
+                continue;
+            }
+
+            col.isTrigger = true;
+        }
     }
 
     /// <summary>
