@@ -1,3 +1,4 @@
+
 using System;
 using UnityEngine;
 using System.Collections.Generic;
@@ -26,7 +27,11 @@ public class PlayerSaveData
 
     [Header("アイテム所持数")]
     public List<ItemCountSaveData> itemCounts =
-    new List<ItemCountSaveData>();
+        new List<ItemCountSaveData>();
+
+    [Header("スキルレベル")]
+    public List<SkillLevelSaveData> skillLevels =
+        new List<SkillLevelSaveData>();
 
     /// <summary>
     /// セーブデータが存在するか確認する。
@@ -48,6 +53,22 @@ public class PlayerSaveData
         totalExperience = Mathf.Max(0, totalExperience);
         maxHP = Mathf.Max(1, maxHP);
         currentHP = Mathf.Clamp(currentHP, 0, maxHP);
+
+        // リストがnullの場合は空のリストにする
+        if (itemCounts == null)
+            itemCounts = new List<ItemCountSaveData>();
+
+        if (skillLevels == null)
+            skillLevels = new List<SkillLevelSaveData>();
+
+        // スキルデータの不正な値を検証する
+        foreach (SkillLevelSaveData skill in skillLevels)
+        {
+            if (skill == null)
+                continue;
+
+            skill.level = Mathf.Clamp(skill.level, 0, 3);
+        }
 
         // オブジェクトをJSON形式に変換して保存
         string json = JsonUtility.ToJson(this);
@@ -103,6 +124,22 @@ public class PlayerSaveData
             data.maxHP = Mathf.Max(1, data.maxHP);
             data.currentHP =
                 Mathf.Clamp(data.currentHP, 0, data.maxHP);
+
+            // 古いセーブデータや未設定のリストに対応する
+            if (data.itemCounts == null)
+                data.itemCounts = new List<ItemCountSaveData>();
+
+            if (data.skillLevels == null)
+                data.skillLevels = new List<SkillLevelSaveData>();
+
+            // スキルデータの不正な値を検証する
+            foreach (SkillLevelSaveData skill in data.skillLevels)
+            {
+                if (skill == null)
+                    continue;
+
+                skill.level = Mathf.Clamp(skill.level, 0, 3);
+            }
 
             Debug.Log("プレイヤーのセーブデータを読み込みました。");
 

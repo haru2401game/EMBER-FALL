@@ -2,6 +2,9 @@
 using System;
 using UnityEngine;
 
+/// <summary>
+/// プレイヤーのレベル、経験値、攻撃力を管理する。
+/// </summary>
 public class PlayerStats : MonoBehaviour
 {
     [Header("レベル設定")]
@@ -25,6 +28,9 @@ public class PlayerStats : MonoBehaviour
     private int totalExperience;
     private int attackPower;
 
+    // スキルによる攻撃力の増加率。0.2なら20%増加。
+    private float skillAttackBonusPercent;
+
     public int Level => level;
     public int CurrentExperience => currentExperience;
     public int TotalExperience => totalExperience;
@@ -36,9 +42,7 @@ public class PlayerStats : MonoBehaviour
         get
         {
             if (level >= maxLevel)
-            {
                 return 0;
-            }
 
             return CalculateExperienceRequired(level);
         }
@@ -52,11 +56,11 @@ public class PlayerStats : MonoBehaviour
         maxLevel = Mathf.Max(1, maxLevel);
 
         if (playerHealth == null)
-        {
             playerHealth = GetComponent<PlayerHealth>();
-        }
 
-        // セーブデータが存在する場合は読み込む
+        if (playerHealth == null)
+            playerHealth = FindFirstObjectByType<PlayerHealth>();
+
         PlayerSaveData saveData = PlayerSaveData.Load();
 
         if (saveData != null)
@@ -73,19 +77,16 @@ public class PlayerStats : MonoBehaviour
         }
         else
         {
-            // セーブデータがない場合は初期値を使用する
             level = Mathf.Clamp(initialLevel, 1, maxLevel);
             currentExperience = Mathf.Max(0, initialExperience);
             totalExperience = currentExperience;
         }
 
-        // 攻撃力は復元したレベルから再計算する
         attackPower = CalculateAttackPower();
     }
 
     private void Start()
     {
-        // 初期経験値によるレベルアップも処理する
         ProcessLevelUps();
         NotifyStatsChanged();
     }
@@ -96,25 +97,27 @@ public class PlayerStats : MonoBehaviour
     public void AddExperience(int amount)
     {
         if (amount <= 0 || level >= maxLevel)
-        {
             return;
-        }
 
-        currentExperience += amount;
-        totalExperience += amount;
+        // intの上限を超えないようにする。
+        currentExperience = (int)Math.Min(
+            (long)currentExperience + amount,
+            int.MaxValue
+        );
+
+        totalExperience = (int)Math.Min(
+            (long)totalExperience + amount,
+            int.MaxValue
+        );
 
         Debug.Log(
             $"経験値を {amount} 獲得！ " +
-            $"現在の経験値: {currentExperience}/" +
-            $"{ExperienceToNextLevel}",
+            $"現在の経験値: {currentExperience}/{ExperienceToNextLevel}",
             this
         );
 
         ProcessLevelUps();
-
-        // 経験値獲得後のステータスを保存する
         SaveStats();
-
         NotifyStatsChanged();
     }
 
@@ -126,17 +129,15 @@ public class PlayerStats : MonoBehaviour
         while (level < maxLevel &&
                currentExperience >= CalculateExperienceRequired(level))
         {
-            int requiredExperience =
-                CalculateExperienceRequired(level);
+            int requiredExperience = CalculateExperienceRequired(level);
 
             currentExperience -= requiredExperience;
-
             level++;
+
             attackPower = CalculateAttackPower();
 
             Debug.Log(
-                $"レベルアップ！ Lv.{level} / " +
-                $"攻撃力: {attackPower}",
+                $"レベルアップ！ Lv.{level} / 攻撃力: {attackPower}",
                 this
             );
 
@@ -144,9 +145,7 @@ public class PlayerStats : MonoBehaviour
         }
 
         if (level >= maxLevel)
-        {
             currentExperience = 0;
-        }
     }
 
     /// <summary>
@@ -154,42 +153,73 @@ public class PlayerStats : MonoBehaviour
     /// </summary>
     private int CalculateExperienceRequired(int currentLevel)
     {
-        float requiredExperience =
+        double requiredExperience =
             baseExperienceToNextLevel *
-            Mathf.Pow(currentLevel, experienceGrowthRate);
+            Math.Pow(currentLevel, experienceGrowthRate);
 
-        return Mathf.Max(1, Mathf.CeilToInt(requiredExperience));
+        if (double.IsNaN(requiredExperience) ||
+            double.IsInfinity(requiredExperience) ||
+            requiredExperience >= int.MaxValue)
+        {
+            return int.MaxValue;
+        }
+
+        return Mathf.Max(1, (int)Math.Ceiling(requiredExperience));
     }
 
     /// <summary>
-    /// 現在のレベルに応じた攻撃力を計算する。
+    /// 通常のレベル成長とスキル倍率から攻撃力を計算する。
     /// </summary>
     private int CalculateAttackPower()
     {
-        return initialAttackPower +
-               (level - 1) * attackPowerPerLevel;
+        long basePower =
+            (long)initialAttackPower +
+            (long)(level - 1) * attackPowerPerLevel;
+
+        double result = basePower * (1.0 + skillAttackBonusPercent);
+
+        if (double.IsNaN(result) || result >= int.MaxValue)
+            return int.MaxValue;
+
+        return Mathf.Max(1, (int)Math.Round(result));
+    }
+
+    /// <summary>
+    /// スキルツリーから攻撃力の増加率を設定する。
+    /// 0.2なら攻撃力を20%増加させる。
+    /// </summary>
+    public void SetSkillAttackBonus(float bonusPercent)
+    {
+        skillAttackBonusPercent = float.IsNaN(bonusPercent) ||
+                                  float.IsInfinity(bonusPercent)
+            ? 0f
+            : Mathf.Max(0f, bonusPercent);
+
+        attackPower = CalculateAttackPower();
+
+        NotifyStatsChanged();
+
+        Debug.Log(
+            $"スキル効果を反映しました。攻撃力: {attackPower}",
+            this
+        );
     }
 
     /// <summary>
     /// ステータスをPlayerPrefsへ保存する。
-    /// HPのデータは既存の保存値を維持する。
+    /// ほかのセーブ項目は既存データを維持する。
     /// </summary>
-
     private void SaveStats()
     {
-        PlayerSaveData saveData = PlayerSaveData.HasSaveData()
-            ? PlayerSaveData.Load()
-            : new PlayerSaveData();
+        PlayerSaveData saveData = PlayerSaveData.Load();
 
         if (saveData == null)
             saveData = new PlayerSaveData();
 
-        // レベル・経験値
         saveData.level = level;
         saveData.currentExperience = currentExperience;
         saveData.totalExperience = totalExperience;
 
-        // 現在のHPも最新状態に同期
         if (playerHealth != null)
         {
             saveData.currentHP = playerHealth.CurrentHP;
@@ -198,7 +228,6 @@ public class PlayerStats : MonoBehaviour
 
         saveData.Save();
     }
-
 
     private void NotifyStatsChanged()
     {

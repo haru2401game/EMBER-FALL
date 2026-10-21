@@ -3,6 +3,9 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+/// <summary>
+/// プレイヤーのHP、ダメージ、死亡処理を管理する。
+/// </summary>
 public class PlayerHealth : MonoBehaviour
 {
     [Header("HP設定")]
@@ -62,11 +65,8 @@ public class PlayerHealth : MonoBehaviour
 
     private void Start()
     {
-        // 保存データのHPが0なら死亡処理を実行
         if (currentHP <= 0)
-        {
             Die();
-        }
     }
 
     private void OnEnable()
@@ -77,13 +77,12 @@ public class PlayerHealth : MonoBehaviour
     private void OnDisable()
     {
         if (playerStats != null)
-        {
             playerStats.OnLevelUp -= HandleLevelUp;
-        }
     }
 
     /// <summary>
     /// 保存データからHPを復元する。
+    /// 保存済みの最大HPには、購入済みのHPスキル効果も含まれる。
     /// </summary>
     private void LoadHealth()
     {
@@ -144,7 +143,13 @@ public class PlayerHealth : MonoBehaviour
         if (isDead)
             return;
 
-        maxHP += maxHPIncreasePerLevel;
+        int increase = Mathf.Max(0, maxHPIncreasePerLevel);
+
+        if (maxHP > int.MaxValue - increase)
+            maxHP = int.MaxValue;
+        else
+            maxHP += increase;
+
         currentHP = maxHP;
 
         SaveHealth();
@@ -154,6 +159,41 @@ public class PlayerHealth : MonoBehaviour
             + $"最大HPが {maxHP} になりました。HPを全回復しました。",
             this
         );
+    }
+
+    /// <summary>
+    /// スキル購入によって最大HPを増加させる。
+    /// 現在HPは回復しない。
+    /// </summary>
+    public bool TryIncreaseMaxHPFromSkill(int amount)
+    {
+        if (isDead || amount < 0)
+            return false;
+
+        if (amount == 0)
+            return true;
+
+        if (maxHP > int.MaxValue - amount)
+        {
+            Debug.LogWarning(
+                "最大HPが上限に達しているため、強化できません。",
+                this
+            );
+            return false;
+        }
+
+        maxHP += amount;
+
+        // 現在HPは変更せず、最大HPだけ保存する。
+        SaveHealth();
+
+        Debug.Log(
+            $"スキル効果：最大HPが {amount} 増加しました。"
+            + $" HP: {currentHP}/{maxHP}",
+            this
+        );
+
+        return true;
     }
 
     /// <summary>
@@ -177,13 +217,9 @@ public class PlayerHealth : MonoBehaviour
         );
 
         if (currentHP <= 0)
-        {
             Die();
-        }
         else
-        {
             stateController?.PlayHurtAnimation();
-        }
     }
 
     /// <summary>
@@ -207,12 +243,11 @@ public class PlayerHealth : MonoBehaviour
 
     /// <summary>
     /// HP・レベル・経験値を保存する。
+    /// ほかのセーブ項目は既存データを維持する。
     /// </summary>
     private void SaveHealth()
     {
-        PlayerSaveData saveData = PlayerSaveData.HasSaveData()
-            ? PlayerSaveData.Load()
-            : new PlayerSaveData();
+        PlayerSaveData saveData = PlayerSaveData.Load();
 
         if (saveData == null)
             saveData = new PlayerSaveData();
@@ -241,25 +276,18 @@ public class PlayerHealth : MonoBehaviour
         isDead = true;
         currentHP = 0;
 
-        // HPが0の状態を保存
         SaveHealth();
 
-        // プレイヤーの操作を停止
         if (playerController != null)
             playerController.enabled = false;
 
-        // 物理的な移動を停止
         if (rb != null)
-        {
             rb.linearVelocity = Vector3.zero;
-        }
 
-        // 死亡アニメーションを再生
         stateController?.Die();
 
         Debug.Log("プレイヤーが死亡しました。", this);
 
-        // 死亡アニメーションの再生後にゲームオーバーへ遷移
         StartCoroutine(TransitionToGameOverScene());
     }
 
