@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: max_hp
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   skillId: max_hp
-  displayName: max_hp
-  description: 
+  displayName: Max HP
+  description: Increase Max HP
   effectType: 1
   effectPerLevel: 20
   upgradeCosts: 140000002800000046000000

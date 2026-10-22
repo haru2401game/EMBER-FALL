@@ -64,6 +64,6 @@ public class CoinUI : MonoBehaviour
             return;
 
         int count = inventory.GetItemCount(itemId);
-        coinCountText.text = count.ToString(numberFormat);
+        coinCountText.text = count.ToString(numberFormat) + "G";
     }
 }

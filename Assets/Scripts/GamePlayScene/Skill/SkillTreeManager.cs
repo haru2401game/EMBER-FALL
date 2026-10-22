@@ -4,18 +4,18 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// スキルレベルの管理、購入条件の判定、コイン消費、
-/// セーブ・ロード、スキル効果の反映を担当する。
+/// Manages skill levels, upgrade requirements, coin consumption,
+/// saving/loading, and skill effects.
 /// </summary>
 public class SkillTreeManager : MonoBehaviour
 {
     private const string CoinItemId = "Coin";
 
-    [Header("スキル設定")]
-    [Tooltip("このスキルツリーで使用する全スキルを登録する")]
+    [Header("Skill Settings")]
+    [Tooltip("Register all skills used by this skill tree.")]
     [SerializeField] private SkillDefinition[] allSkills;
 
-    [Header("参照")]
+    [Header("References")]
     [SerializeField] private ItemInventory inventory;
     [SerializeField] private PlayerStats playerStats;
     [SerializeField] private PlayerHealth playerHealth;
@@ -47,7 +47,7 @@ public class SkillTreeManager : MonoBehaviour
             playerController = FindFirstObjectByType<PlayerController>();
 
         if (inventory == null)
-            Debug.LogError("ItemInventoryが見つかりません。", this);
+            Debug.LogError("ItemInventory was not found.", this);
 
         InitializeSkills();
         LoadSkillLevels();
@@ -55,12 +55,12 @@ public class SkillTreeManager : MonoBehaviour
 
     private void Start()
     {
-        // Awakeで全スキルの読み込みが済んだ後に能力値へ反映する。
+        // Apply saved skill effects after all skills have been loaded.
         ApplyLoadedSkillEffects();
     }
 
     /// <summary>
-    /// 登録されたスキルを初期化する。
+    /// Initializes all registered skills.
     /// </summary>
     private void InitializeSkills()
     {
@@ -75,7 +75,7 @@ public class SkillTreeManager : MonoBehaviour
             if (skill == null)
             {
                 Debug.LogWarning(
-                    "スキル一覧に未設定の要素があります。",
+                    "An entry in the skill list is not assigned.",
                     this
                 );
                 continue;
@@ -84,7 +84,7 @@ public class SkillTreeManager : MonoBehaviour
             if (string.IsNullOrWhiteSpace(skill.SkillId))
             {
                 Debug.LogWarning(
-                    $"スキル「{skill.name}」のSkill IDが未設定です。",
+                    $"Skill ID is missing for skill '{skill.name}'.",
                     skill
                 );
                 continue;
@@ -93,7 +93,7 @@ public class SkillTreeManager : MonoBehaviour
             if (skill.MaxLevel <= 0)
             {
                 Debug.LogWarning(
-                    $"スキル「{skill.DisplayName}」の強化コストがありません。",
+                    $"Skill '{skill.DisplayName}' has an invalid maximum level.",
                     skill
                 );
                 continue;
@@ -102,7 +102,7 @@ public class SkillTreeManager : MonoBehaviour
             if (skillDefinitions.ContainsKey(skill.SkillId))
             {
                 Debug.LogError(
-                    $"スキルID「{skill.SkillId}」が重複しています。",
+                    $"Duplicate skill ID: '{skill.SkillId}'.",
                     skill
                 );
                 continue;
@@ -114,7 +114,7 @@ public class SkillTreeManager : MonoBehaviour
     }
 
     /// <summary>
-    /// スキルの現在レベルを取得する。
+    /// Gets the current level of a skill.
     /// </summary>
     public int GetSkillLevel(SkillDefinition skill)
     {
@@ -125,7 +125,7 @@ public class SkillTreeManager : MonoBehaviour
     }
 
     /// <summary>
-    /// スキルIDから現在レベルを取得する。
+    /// Gets the current level of a skill by ID.
     /// </summary>
     public int GetSkillLevel(string skillId)
     {
@@ -138,7 +138,7 @@ public class SkillTreeManager : MonoBehaviour
     }
 
     /// <summary>
-    /// スキルが強化可能か判定し、理由を返す。
+    /// Checks whether a skill can be upgraded and returns the reason.
     /// </summary>
     public bool CanUpgradeSkill(
         SkillDefinition skill,
@@ -148,7 +148,7 @@ public class SkillTreeManager : MonoBehaviour
 
         if (skill == null)
         {
-            reason = "スキルが設定されていません。";
+            reason = "No skill.";
             return false;
         }
 
@@ -157,7 +157,7 @@ public class SkillTreeManager : MonoBehaviour
                 out SkillDefinition registeredSkill) ||
             registeredSkill != skill)
         {
-            reason = "このスキルは登録されていません。";
+            reason = "Not registered";
             return false;
         }
 
@@ -165,22 +165,22 @@ public class SkillTreeManager : MonoBehaviour
 
         if (currentLevel >= skill.MaxLevel)
         {
-            reason = "このスキルは最大レベルです。";
+            reason = "Max level.";
             return false;
         }
 
-        // 最大HPスキルを適用するにはPlayerHealthが必要。
+        // Max HP upgrades require PlayerHealth.
         if (skill.EffectType == SkillEffectType.MaxHPFlat)
         {
             if (playerHealth == null)
             {
-                reason = "PlayerHealthが見つかりません。";
+                reason = "No health data.";
                 return false;
             }
 
             if (playerHealth.IsDead)
             {
-                reason = "死亡中はスキルを強化できません。";
+                reason = "Cannot upgrade.";
                 return false;
             }
 
@@ -188,7 +188,7 @@ public class SkillTreeManager : MonoBehaviour
 
             if (float.IsNaN(effect) || float.IsInfinity(effect))
             {
-                reason = "スキル効果量が不正です。";
+                reason = "Invalid effect.";
                 return false;
             }
 
@@ -197,12 +197,12 @@ public class SkillTreeManager : MonoBehaviour
             if (hpIncrease > 0 &&
                 playerHealth.MaxHP > int.MaxValue - hpIncrease)
             {
-                reason = "最大HPが上限に達しています。";
+                reason = "HP limit reached.";
                 return false;
             }
         }
 
-        // 前提スキルをすべて取得しているか確認する。
+        // Check whether all prerequisite skills have been acquired.
         SkillDefinition[] prerequisites = skill.GetPrerequisites();
 
         if (prerequisites != null)
@@ -211,22 +211,22 @@ public class SkillTreeManager : MonoBehaviour
             {
                 if (prerequisite == null)
                 {
-                    reason = "前提スキルの設定に不備があります。";
+                    reason = "Invalid prerequisite.";
                     return false;
                 }
 
                 if (!skillDefinitions.ContainsKey(prerequisite.SkillId))
                 {
                     reason =
-                        $"前提スキル「{prerequisite.DisplayName}」が" +
-                        "スキル一覧に登録されていません。";
+                        $"Prerequisite '{prerequisite.DisplayName}' " +
+                        "is not registered in the skill list.";
                     return false;
                 }
 
                 if (GetSkillLevel(prerequisite) < 1)
                 {
                     reason =
-                        $"先に「{prerequisite.DisplayName}」を取得してください。";
+                        $"Acquire '{prerequisite.DisplayName}' first.";
                     return false;
                 }
             }
@@ -236,64 +236,64 @@ public class SkillTreeManager : MonoBehaviour
 
         if (cost < 0)
         {
-            reason = "強化コストの設定に不備があります。";
+            reason = "Invalid cost.";
             return false;
         }
 
         if (inventory == null)
         {
-            reason = "ItemInventoryが見つかりません。";
+            reason = "No inventory.";
             return false;
         }
 
         if (inventory.GetItemCount(CoinItemId) < cost)
         {
-            reason = $"コインが不足しています。必要数：{cost}";
+            reason = $"Need {cost} coins.";
             return false;
         }
 
-        reason = "強化可能です。";
+        reason = "Ready!";
         return true;
     }
 
     /// <summary>
-    /// スキルを1レベル強化する。
-    /// コイン消費、効果反映、保存まで行う。
+    /// Upgrades a skill by one level.
+    /// Consumes coins, applies effects, and saves the result.
     /// </summary>
     public bool TryUpgradeSkill(SkillDefinition skill)
     {
         if (!CanUpgradeSkill(skill, out string reason))
         {
-            Debug.LogWarning($"スキル強化失敗：{reason}", this);
+            Debug.LogWarning($"Skill upgrade failed: {reason}", this);
             return false;
         }
 
         int currentLevel = GetSkillLevel(skill);
         int cost = skill.GetUpgradeCost(currentLevel);
 
-        // 先にコインを消費する。
+        // Consume coins first.
         if (cost > 0 &&
             !inventory.RemoveItem(CoinItemId, cost))
         {
-            Debug.LogWarning("コインの消費に失敗しました。", this);
+            Debug.LogWarning("Failed to consume coins.", this);
             return false;
         }
 
         int nextLevel = currentLevel + 1;
 
-        // 最大HPスキルは購入時だけ最大HPに加算する。
+        // Increase maximum HP only when purchasing this upgrade.
         if (skill.EffectType == SkillEffectType.MaxHPFlat)
         {
             int hpIncrease = Mathf.RoundToInt(skill.EffectPerLevel);
 
             if (!playerHealth.TryIncreaseMaxHPFromSkill(hpIncrease))
             {
-                // 効果反映に失敗した場合、コインを返す。
+                // Refund coins if the effect could not be applied.
                 if (cost > 0)
                     inventory.AddItem(CoinItemId, cost);
 
                 Debug.LogWarning(
-                    "最大HPスキルを適用できなかったため、購入を取り消しました。",
+                    "Max HP upgrade failed. Purchase was cancelled and coins were refunded.",
                     this
                 );
 
@@ -303,16 +303,16 @@ public class SkillTreeManager : MonoBehaviour
 
         skillLevels[skill.SkillId] = nextLevel;
 
-        // 攻撃力と移動速度を再計算する。
+        // Recalculate attack power and movement speed.
         ApplyLoadedSkillEffects();
 
-        // 最新のスキルレベルを保存する。
+        // Save the updated skill levels.
         SaveSkillLevels();
 
         Debug.Log(
-            $"スキル強化成功：{skill.DisplayName} " +
-            $"Lv.{currentLevel} → Lv.{nextLevel} " +
-            $"（消費コイン：{cost}）",
+            $"Skill upgrade successful: {skill.DisplayName} " +
+            $"Lv.{currentLevel} -> Lv.{nextLevel} " +
+            $"(Coins spent: {cost})",
             this
         );
 
@@ -322,13 +322,13 @@ public class SkillTreeManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 保存済みのスキルレベルを読み込む。
+    /// Loads saved skill levels.
     /// </summary>
     public void LoadSkillLevels()
     {
         PlayerSaveData saveData = PlayerSaveData.Load();
 
-        // 初期化済みの全スキルをレベル0に戻す。
+        // Reset all initialized skills to level zero.
         List<string> ids = new List<string>(skillLevels.Keys);
 
         foreach (string id in ids)
@@ -363,8 +363,8 @@ public class SkillTreeManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 保存済みスキルから攻撃力と移動速度を再計算する。
-    /// 最大HPは保存値に反映済みなので再加算しない。
+    /// Recalculates attack power and movement speed from saved skills.
+    /// Maximum HP is already saved, so it must not be added again.
     /// </summary>
     private void ApplyLoadedSkillEffects()
     {
@@ -394,7 +394,7 @@ public class SkillTreeManager : MonoBehaviour
                     break;
 
                 case SkillEffectType.MaxHPFlat:
-                    // 最大HPは購入時に保存済み。
+                    // Maximum HP is already saved when purchased.
                     break;
             }
         }
@@ -411,8 +411,7 @@ public class SkillTreeManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 現在のスキルレベル一覧を保存する。
-    /// 既存のセーブ項目も可能な限り最新状態に同期する。
+    /// Saves all current skill levels and synchronizes other save data.
     /// </summary>
     public void SaveSkillLevels()
     {

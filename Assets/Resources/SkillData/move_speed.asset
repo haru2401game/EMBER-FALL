@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: move_speed
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   skillId: move_speed
-  displayName: move_speed
-  description: 
+  displayName: Move Speed
+  description: Increase Move Speed
   effectType: 2
   effectPerLevel: 0.05
   upgradeCosts: 140000002800000046000000

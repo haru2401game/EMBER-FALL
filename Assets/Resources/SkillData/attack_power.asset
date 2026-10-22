@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: attack_power
   m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
   skillId: attack_power
-  displayName: attack_power
-  description: 
+  displayName: Attack Power
+  description: Increase Attack Power
   effectType: 0
   effectPerLevel: 0.1
   upgradeCosts: 140000002800000046000000
