@@ -11,10 +11,31 @@ using System.Collections.Generic;
 public class PlayerSaveData
 {
     private const string SaveKey = "EMBERFALL_PLAYER_SAVE";
+
+    // 読み込めなかったデータを退避するキー。
+    // 次の保存で本体が上書きされても、元のデータを失わないようにする。
+    private const string BackupKey = SaveKey + "_BACKUP";
+
+    // セーブデータの構造を変えたら、この番号を上げて TryMigrate に移行処理を追加する。
     private const int CurrentSaveVersion = 1;
 
+    /// <summary>
+    /// 読み込み結果の種類。
+    /// </summary>
+    public enum LoadResult
+    {
+        NoData,        // セーブデータがない
+        Loaded,        // そのまま読み込めた
+        Migrated,      // 古いバージョンから移行して読み込めた
+        Corrupted,     // 壊れている、または移行できない
+        NewerVersion   // このビルドより新しいバージョンのデータ
+    }
+
     [Header("セーブデータ")]
-    public int saveVersion = CurrentSaveVersion;
+    // 初期値は0（＝不正）にしておく。
+    // JSONにバージョンの項目がない場合、正しいデータとして扱われないようにするため。
+    // 保存時に Save() で必ず現在のバージョンが書き込まれる。
+    public int saveVersion;
 
     [Header("レベル・経験値")]
     public int level = 1;
@@ -34,11 +55,15 @@ public class PlayerSaveData
         new List<SkillLevelSaveData>();
 
     /// <summary>
-    /// セーブデータが存在するか確認する。
+    /// 「つづきから」で使える（読み込み可能な）セーブデータがあるか確認する。
+    /// キーが存在していても、壊れているデータや新しすぎるデータの場合はfalseを返す。
     /// </summary>
     public static bool HasSaveData()
     {
-        return PlayerPrefs.HasKey(SaveKey);
+        LoadResult result = TryLoad(out _);
+
+        return result == LoadResult.Loaded ||
+               result == LoadResult.Migrated;
     }
 
     /// <summary>
@@ -46,29 +71,8 @@ public class PlayerSaveData
     /// </summary>
     public void Save()
     {
-        // 不正な値を防ぐ
         saveVersion = CurrentSaveVersion;
-        level = Mathf.Max(1, level);
-        currentExperience = Mathf.Max(0, currentExperience);
-        totalExperience = Mathf.Max(0, totalExperience);
-        maxHP = Mathf.Max(1, maxHP);
-        currentHP = Mathf.Clamp(currentHP, 0, maxHP);
-
-        // リストがnullの場合は空のリストにする
-        if (itemCounts == null)
-            itemCounts = new List<ItemCountSaveData>();
-
-        if (skillLevels == null)
-            skillLevels = new List<SkillLevelSaveData>();
-
-        // スキルデータの不正な値を検証する
-        foreach (SkillLevelSaveData skill in skillLevels)
-        {
-            if (skill == null)
-                continue;
-
-            skill.level = Mathf.Max(0, skill.level);
-        }
+        Sanitize();
 
         // オブジェクトをJSON形式に変換して保存
         string json = JsonUtility.ToJson(this);
@@ -82,82 +86,179 @@ public class PlayerSaveData
     /// <summary>
     /// 保存済みのデータを読み込む。
     /// データが存在しない場合や使用できない場合はnullを返す。
+    /// 理由を知りたい場合は TryLoad を使う。
     /// </summary>
     public static PlayerSaveData Load()
     {
-        if (!HasSaveData())
-        {
-            Debug.Log("セーブデータがありません。");
-            return null;
-        }
+        TryLoad(out PlayerSaveData data);
+        return data;
+    }
+
+    /// <summary>
+    /// 保存済みのデータを読み込み、結果の種類を返す。
+    /// 古いバージョンは移行し、移行後のデータをその場で保存し直す。
+    /// 使えないデータは消さずにバックアップへ退避する。
+    /// </summary>
+    public static LoadResult TryLoad(out PlayerSaveData data)
+    {
+        data = null;
+
+        if (!PlayerPrefs.HasKey(SaveKey))
+            return LoadResult.NoData;
 
         string json = PlayerPrefs.GetString(SaveKey);
+        PlayerSaveData loaded;
 
         try
         {
-            PlayerSaveData data =
-                JsonUtility.FromJson<PlayerSaveData>(json);
-
-            if (data == null)
-            {
-                Debug.LogWarning("セーブデータを読み込めませんでした。");
-                return null;
-            }
-
-            if (data.saveVersion != CurrentSaveVersion)
-            {
-                Debug.LogWarning(
-                    $"セーブデータのバージョンが一致しません。" +
-                    $"保存データ: {data.saveVersion} / " +
-                    $"対応バージョン: {CurrentSaveVersion}"
-                );
-
-                return null;
-            }
-
-            // 読み込んだ値を検証する
-            data.level = Mathf.Max(1, data.level);
-            data.currentExperience =
-                Mathf.Max(0, data.currentExperience);
-            data.totalExperience =
-                Mathf.Max(0, data.totalExperience);
-            data.maxHP = Mathf.Max(1, data.maxHP);
-            data.currentHP =
-                Mathf.Clamp(data.currentHP, 0, data.maxHP);
-
-            // 古いセーブデータや未設定のリストに対応する
-            if (data.itemCounts == null)
-                data.itemCounts = new List<ItemCountSaveData>();
-
-            if (data.skillLevels == null)
-                data.skillLevels = new List<SkillLevelSaveData>();
-
-            // スキルデータの不正な値を検証する
-            foreach (SkillLevelSaveData skill in data.skillLevels)
-            {
-                if (skill == null)
-                    continue;
-
-                skill.level = Mathf.Max(0, skill.level);
-            }
-
-            Debug.Log("プレイヤーのセーブデータを読み込みました。");
-
-            return data;
+            loaded = JsonUtility.FromJson<PlayerSaveData>(json);
         }
         catch (Exception exception)
         {
             Debug.LogError(
-                $"セーブデータの読み込みに失敗しました。\n{exception.Message}"
+                $"セーブデータの解析に失敗しました。\n{exception.Message}"
             );
 
-            return null;
+            BackupRawData(json);
+            return LoadResult.Corrupted;
         }
+
+        if (loaded == null || loaded.saveVersion <= 0)
+        {
+            Debug.LogError("セーブデータが壊れているため読み込めません。");
+
+            BackupRawData(json);
+            return LoadResult.Corrupted;
+        }
+
+        // 新しいビルドで保存されたデータは、古いビルドでは正しく扱えない。
+        // 上書きして壊さないよう、読み込まずにバックアップする。
+        if (loaded.saveVersion > CurrentSaveVersion)
+        {
+            Debug.LogError(
+                "このビルドより新しいバージョンのセーブデータです。" +
+                $"保存データ: {loaded.saveVersion} / " +
+                $"対応バージョン: {CurrentSaveVersion}"
+            );
+
+            BackupRawData(json);
+            return LoadResult.NewerVersion;
+        }
+
+        LoadResult result = LoadResult.Loaded;
+
+        if (loaded.saveVersion < CurrentSaveVersion)
+        {
+            // 移行に失敗しても元に戻せるよう、移行前のデータを退避しておく。
+            BackupRawData(json);
+
+            int fromVersion = loaded.saveVersion;
+
+            if (!TryMigrate(loaded))
+            {
+                Debug.LogError(
+                    $"セーブデータをバージョン{fromVersion}から" +
+                    $"{CurrentSaveVersion}へ移行できませんでした。"
+                );
+
+                return LoadResult.Corrupted;
+            }
+
+            Debug.Log(
+                $"セーブデータをバージョン{fromVersion}から" +
+                $"{CurrentSaveVersion}へ移行しました。"
+            );
+
+            // 次回以降に同じ移行を繰り返さないよう、移行後のデータを保存する。
+            loaded.Save();
+
+            result = LoadResult.Migrated;
+        }
+
+        loaded.Sanitize();
+        data = loaded;
+
+        return result;
+    }
+
+    /// <summary>
+    /// 古いバージョンのデータを、1バージョンずつ現在のバージョンまで移行する。
+    /// 対応していないバージョンの場合はfalseを返す。
+    /// </summary>
+    private static bool TryMigrate(PlayerSaveData data)
+    {
+        while (data.saveVersion < CurrentSaveVersion)
+        {
+            switch (data.saveVersion)
+            {
+                // セーブデータの構造を変えたら、ここに移行処理を追加する。
+                // 例：バージョン2で「所持ゴールド」を独立した項目にした場合
+                // case 1:
+                //     data.gold = 既存データから計算した値;
+                //     data.saveVersion = 2;
+                //     break;
+
+                default:
+                    return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// 不正な値を正しい範囲に収める。
+    /// 保存時と読み込み時の両方で使う。
+    /// スキルの最大レベルのようなゲームのルールは、ここでは扱わない。
+    /// </summary>
+    private void Sanitize()
+    {
+        level = Mathf.Max(1, level);
+        currentExperience = Mathf.Max(0, currentExperience);
+        totalExperience = Mathf.Max(0, totalExperience);
+        maxHP = Mathf.Max(1, maxHP);
+        currentHP = Mathf.Clamp(currentHP, 0, maxHP);
+
+        // リストがnullの場合は空のリストにする
+        if (itemCounts == null)
+            itemCounts = new List<ItemCountSaveData>();
+
+        if (skillLevels == null)
+            skillLevels = new List<SkillLevelSaveData>();
+
+        foreach (SkillLevelSaveData skill in skillLevels)
+        {
+            if (skill == null)
+                continue;
+
+            skill.level = Mathf.Max(0, skill.level);
+        }
+    }
+
+    /// <summary>
+    /// 読み込めなかった生のデータをバックアップ用のキーへ退避する。
+    /// </summary>
+    private static void BackupRawData(string json)
+    {
+        if (string.IsNullOrEmpty(json))
+            return;
+
+        // 同じ内容をすでに退避済みなら何もしない
+        if (PlayerPrefs.GetString(BackupKey, string.Empty) == json)
+            return;
+
+        PlayerPrefs.SetString(BackupKey, json);
+        PlayerPrefs.Save();
+
+        Debug.LogWarning(
+            $"読み込めなかったセーブデータを「{BackupKey}」に退避しました。"
+        );
     }
 
     /// <summary>
     /// セーブデータを削除する。
     /// 新規ゲーム開始時などに使用する。
+    /// バックアップは、誤操作からの復旧に使えるよう残しておく。
     /// </summary>
     public static void DeleteSaveData()
     {

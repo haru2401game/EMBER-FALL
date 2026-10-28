@@ -1322,6 +1322,7 @@ MonoBehaviour:
   moveSpeed: 5
   jumpForce: 7
   groundCheckDistance: 0.15
+  stateController: {fileID: 0}
 --- !u!136 &192189094
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1402,6 +1403,8 @@ MonoBehaviour:
   groundCheckDistance: 0.15
   verticalVelocityThreshold: 0.1
   transitionDuration: 0.15
+  attackFallbackDuration: 3
+  hurtFallbackDuration: 2.5
   idleStateName: Idle
   moveForwardStateName: MoveForward
   moveBackwardStateName: MoveBackward
@@ -1409,8 +1412,8 @@ MonoBehaviour:
   moveRightStateName: MoveRight
   moveForwardLeftStateName: MoveForwardLeft
   moveForwardRightStateName: MoveForwardRight
-  moveBackLeftStateName: MoveBackLeft
-  moveBackRightStateName: MoveBackRight
+  moveBackLeftStateName: MoveBackwardLeft
+  moveBackRightStateName: MoveBackwardRight
   jumpStateName: Jump
   fallStateName: Fall
   attackStateName: Attack
