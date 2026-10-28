@@ -17,5 +17,5 @@ MonoBehaviour:
   description: Increase Max HP
   effectType: 1
   effectPerLevel: 20
-  upgradeCosts: 140000002800000046000000
+  upgradeCosts: 050000001400000032000000
   prerequisites: []

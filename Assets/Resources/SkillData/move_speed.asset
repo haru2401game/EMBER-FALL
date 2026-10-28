@@ -17,5 +17,5 @@ MonoBehaviour:
   description: Increase Move Speed
   effectType: 2
   effectPerLevel: 0.05
-  upgradeCosts: 140000002800000046000000
+  upgradeCosts: 050000001400000032000000
   prerequisites: []

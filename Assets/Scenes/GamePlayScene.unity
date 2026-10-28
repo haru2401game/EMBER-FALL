@@ -14168,7 +14168,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraController
   target: {fileID: 192189092}
   offset: {x: 0, y: 2, z: -3}
-  positionSmoothSpeed: 20
+  positionSmoothSpeed: 15
   rotationSmoothSpeed: 15
   lookAtHeight: 1.2
 --- !u!1 &1894113869 stripped
