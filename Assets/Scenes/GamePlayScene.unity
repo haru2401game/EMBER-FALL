@@ -1384,7 +1384,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8bbdd09c4dad2f54bbf63c8f6d930657, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerRotation
-  rotationSpeed: 200
+  mouseSensitivity: 3.3
 --- !u!114 &192189097
 MonoBehaviour:
   m_ObjectHideFlags: 0

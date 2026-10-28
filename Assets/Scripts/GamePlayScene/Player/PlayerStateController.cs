@@ -45,6 +45,12 @@ public class PlayerStateController : MonoBehaviour
     [Header("アニメーション設定")]
     [SerializeField] private float transitionDuration = 0.15f;
 
+    [Header("安全策（アニメーション終了を検知できなかった場合）")]
+    [Tooltip("攻撃状態をこの秒数で強制的に解除する。攻撃アニメより長くすること。")]
+    [SerializeField, Min(0.1f)] private float attackFallbackDuration = 3f;
+    [Tooltip("被ダメージ状態をこの秒数で強制的に解除する。被ダメージアニメより長くすること。")]
+    [SerializeField, Min(0.1f)] private float hurtFallbackDuration = 2.5f;
+
     [Header("Animator State名")]
     [SerializeField] private string idleStateName = "Idle";
 
@@ -82,10 +88,31 @@ public class PlayerStateController : MonoBehaviour
     // 攻撃アニメーションのState判定用
     private int attackStateHash;
 
+    // 安全策用の開始時刻
+    private float attackStartTime;
+    private float hurtStartTime;
+
     public PlayerState CurrentState => currentState;
     public bool IsGrounded => isGrounded;
     public Vector2 MoveInput => moveInput;
     public bool IsAttacking => isAttacking;
+
+    /// <summary>
+    /// 移動入力を受け付けられる状態か。
+    /// 攻撃中・被ダメージ中・死亡中は移動できない。
+    /// 回避（Dodge）などの行動を追加するときは、ここに条件を足す。
+    /// </summary>
+    public bool CanMove =>
+        !isAttacking &&
+        !isTakingDamage &&
+        currentState != PlayerState.Dead;
+
+    /// <summary>
+    /// ジャンプ入力を受け付けられる状態か。
+    /// 現在は移動と同じ条件だが、将来「攻撃をジャンプでキャンセル」
+    /// などを入れる場合に、移動とは別に変更できるよう分けている。
+    /// </summary>
+    public bool CanJump => CanMove;
 
     private void Awake()
     {
@@ -183,6 +210,7 @@ public class PlayerStateController : MonoBehaviour
         }
 
         isAttacking = true;
+        attackStartTime = Time.time;
 
         playerCombat?.BeginAttack();
 
@@ -196,6 +224,13 @@ public class PlayerStateController : MonoBehaviour
     {
         if (!isAttacking || animator == null)
         {
+            return;
+        }
+
+        // 終了を検知できない場合でも、移動不能のまま固まらないようにする
+        if (Time.time - attackStartTime >= attackFallbackDuration)
+        {
+            EndAttack();
             return;
         }
 
@@ -484,6 +519,7 @@ public class PlayerStateController : MonoBehaviour
         }
 
         isTakingDamage = true;
+        hurtStartTime = Time.time;
 
         isAttacking = false;
 
@@ -499,6 +535,13 @@ public class PlayerStateController : MonoBehaviour
     {
         if (!isTakingDamage || animator == null)
         {
+            return;
+        }
+
+        // 終了を検知できない場合でも、移動不能のまま固まらないようにする
+        if (Time.time - hurtStartTime >= hurtFallbackDuration)
+        {
+            isTakingDamage = false;
             return;
         }
 
