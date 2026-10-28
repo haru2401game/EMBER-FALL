@@ -1,4 +1,5 @@
 
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -45,6 +46,23 @@ public class EnemyHealth : MonoBehaviour
     public bool IsDead => isDead;
     public int ExperienceReward => experienceReward;
 
+    /// <summary>
+    /// HPが変化したときに通知する。（現在HP, 最大HP）
+    /// HPバーなどのUIは、毎フレーム確認する代わりにこれを購読する。
+    /// </summary>
+    public event Action<int, int> OnHealthChanged;
+
+    /// <summary>
+    /// この敵が死亡したときに通知する。
+    /// </summary>
+    public event Action<EnemyHealth> OnDied;
+
+    /// <summary>
+    /// どの敵が死亡しても通知する。撃破数の集計などに使う。
+    /// staticイベントのため、購読側は必ずOnDisableなどで解除すること。
+    /// </summary>
+    public static event Action<EnemyHealth> AnyEnemyDied;
+
     private void Awake()
     {
         maxHP = Mathf.Max(1, maxHP);
@@ -89,6 +107,8 @@ public class EnemyHealth : MonoBehaviour
         }
 
         currentHP = Mathf.Max(0, currentHP - damage);
+
+        OnHealthChanged?.Invoke(currentHP, maxHP);
 
         // ダメージ数値をポップアップ表示する。
         ShowDamageNumber(damage);
@@ -161,6 +181,11 @@ public class EnemyHealth : MonoBehaviour
         enemyItemDrop?.DropItem();
 
         Debug.Log($"{gameObject.name} が死亡しました。", this);
+
+        // 経験値の付与（＝セーブ）が終わってから通知する。
+        // 撃破数などの集計を先に更新し、そのあとでクリア判定などの個別処理に通知する。
+        AnyEnemyDied?.Invoke(this);
+        OnDied?.Invoke(this);
 
         StartCoroutine(DeathRoutine());
     }

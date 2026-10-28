@@ -36,10 +36,12 @@ public class PlayerHealth : MonoBehaviour
 
     private int currentHP;
     private bool isDead;
+    private bool isInvincible;
 
     public int CurrentHP => currentHP;
     public int MaxHP => maxHP;
     public bool IsDead => isDead;
+    public bool IsInvincible => isInvincible;
 
     private void Awake()
     {
@@ -201,7 +203,7 @@ public class PlayerHealth : MonoBehaviour
     /// </summary>
     public void TakeDamage(int damage)
     {
-        if (isDead || damage <= 0)
+        if (isDead || isInvincible || damage <= 0)
             return;
 
         currentHP = Mathf.Max(0, currentHP - damage);
@@ -220,6 +222,15 @@ public class PlayerHealth : MonoBehaviour
             Die();
         else
             stateController?.PlayHurtAnimation();
+    }
+
+    /// <summary>
+    /// 無敵状態を切り替える。
+    /// クリア演出中や、回避の無敵時間などに使う。
+    /// </summary>
+    public void SetInvincible(bool invincible)
+    {
+        isInvincible = invincible;
     }
 
     /// <summary>

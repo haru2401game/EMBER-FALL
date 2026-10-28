@@ -13,6 +13,9 @@ public class EnemyWeaponHitbox : MonoBehaviour
 
     private bool isAttackActive;
 
+    // 今回の攻撃で与えるダメージ。攻撃ごとに上書きできる。
+    private int activeDamage;
+
     private readonly HashSet<PlayerHealth> hitPlayers =
         new HashSet<PlayerHealth>();
 
@@ -34,11 +37,21 @@ public class EnemyWeaponHitbox : MonoBehaviour
 
     public void BeginAttack()
     {
+        BeginAttack(damage);
+    }
+
+    /// <summary>
+    /// ダメージ量を指定して攻撃を開始する。
+    /// 1つの攻撃判定を、威力の違う複数の攻撃で使い回すときに使う。
+    /// </summary>
+    public void BeginAttack(int overrideDamage)
+    {
         if (weaponCollider == null)
         {
             return;
         }
 
+        activeDamage = Mathf.Max(0, overrideDamage);
         hitPlayers.Clear();
         isAttackActive = true;
         weaponCollider.enabled = true;
@@ -75,10 +88,10 @@ public class EnemyWeaponHitbox : MonoBehaviour
             return;
         }
 
-        playerHealth.TakeDamage(damage);
+        playerHealth.TakeDamage(activeDamage);
 
         Debug.Log(
-            $"敵の攻撃が命中！ ダメージ: {damage}",
+            $"敵の攻撃が命中！ ダメージ: {activeDamage}",
             this
         );
     }

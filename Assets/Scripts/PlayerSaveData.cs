@@ -17,7 +17,7 @@ public class PlayerSaveData
     private const string BackupKey = SaveKey + "_BACKUP";
 
     // セーブデータの構造を変えたら、この番号を上げて TryMigrate に移行処理を追加する。
-    private const int CurrentSaveVersion = 1;
+    private const int CurrentSaveVersion = 2;
 
     /// <summary>
     /// 読み込み結果の種類。
@@ -53,6 +53,10 @@ public class PlayerSaveData
     [Header("スキルレベル")]
     public List<SkillLevelSaveData> skillLevels =
         new List<SkillLevelSaveData>();
+
+    [Header("プレイ記録（バージョン2で追加）")]
+    public float playTimeSeconds = 0f;
+    public int enemiesDefeated = 0;
 
     /// <summary>
     /// 「つづきから」で使える（読み込み可能な）セーブデータがあるか確認する。
@@ -192,11 +196,14 @@ public class PlayerSaveData
             switch (data.saveVersion)
             {
                 // セーブデータの構造を変えたら、ここに移行処理を追加する。
-                // 例：バージョン2で「所持ゴールド」を独立した項目にした場合
-                // case 1:
-                //     data.gold = 既存データから計算した値;
-                //     data.saveVersion = 2;
-                //     break;
+
+                // バージョン1→2：プレイ記録（プレイ時間・撃破数）を追加。
+                // バージョン1の時点の記録は存在しないため、0から数え始める。
+                case 1:
+                    data.playTimeSeconds = 0f;
+                    data.enemiesDefeated = 0;
+                    data.saveVersion = 2;
+                    break;
 
                 default:
                     return false;
@@ -218,6 +225,12 @@ public class PlayerSaveData
         totalExperience = Mathf.Max(0, totalExperience);
         maxHP = Mathf.Max(1, maxHP);
         currentHP = Mathf.Clamp(currentHP, 0, maxHP);
+
+        if (float.IsNaN(playTimeSeconds) || float.IsInfinity(playTimeSeconds))
+            playTimeSeconds = 0f;
+
+        playTimeSeconds = Mathf.Max(0f, playTimeSeconds);
+        enemiesDefeated = Mathf.Max(0, enemiesDefeated);
 
         // リストがnullの場合は空のリストにする
         if (itemCounts == null)
