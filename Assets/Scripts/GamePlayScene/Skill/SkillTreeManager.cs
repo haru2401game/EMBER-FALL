@@ -323,6 +323,8 @@ public class SkillTreeManager : MonoBehaviour
 
     /// <summary>
     /// Loads saved skill levels.
+    /// Unknown skill IDs are ignored.
+    /// The first occurrence of a duplicate skill ID is used.
     /// </summary>
     public void LoadSkillLevels()
     {
@@ -336,6 +338,8 @@ public class SkillTreeManager : MonoBehaviour
 
         if (saveData != null && saveData.skillLevels != null)
         {
+            HashSet<string> loadedSkillIds = new HashSet<string>();
+
             foreach (SkillLevelSaveData savedSkill in saveData.skillLevels)
             {
                 if (savedSkill == null ||
@@ -344,13 +348,33 @@ public class SkillTreeManager : MonoBehaviour
                     continue;
                 }
 
+                // Ignore duplicate IDs to prevent order-dependent overwrites.
+                if (!loadedSkillIds.Add(savedSkill.skillId))
+                {
+                    Debug.LogWarning(
+                        $"Duplicate skill ID in save data: " +
+                        $"'{savedSkill.skillId}'. The later entry was ignored.",
+                        this
+                    );
+
+                    continue;
+                }
+
+                // Ignore skills that are no longer registered.
                 if (!skillDefinitions.TryGetValue(
                         savedSkill.skillId,
                         out SkillDefinition definition))
                 {
+                    Debug.LogWarning(
+                        $"Saved skill ID '{savedSkill.skillId}' " +
+                        "is not registered. The entry was ignored.",
+                        this
+                    );
+
                     continue;
                 }
 
+                // Apply the maximum level from the current skill definition.
                 skillLevels[savedSkill.skillId] = Mathf.Clamp(
                     savedSkill.level,
                     0,

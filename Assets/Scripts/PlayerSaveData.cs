@@ -67,7 +67,7 @@ public class PlayerSaveData
             if (skill == null)
                 continue;
 
-            skill.level = Mathf.Clamp(skill.level, 0, 3);
+            skill.level = Mathf.Max(0, skill.level);
         }
 
         // オブジェクトをJSON形式に変換して保存
@@ -138,7 +138,7 @@ public class PlayerSaveData
                 if (skill == null)
                     continue;
 
-                skill.level = Mathf.Clamp(skill.level, 0, 3);
+                skill.level = Mathf.Max(0, skill.level);
             }
 
             Debug.Log("プレイヤーのセーブデータを読み込みました。");
