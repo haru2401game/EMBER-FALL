@@ -1581,7 +1581,7 @@ Transform:
   m_GameObject: {fileID: 192189091}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 0}
+  m_LocalPosition: {x: 0, y: 1, z: 100}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3494,6 +3494,33 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300006, guid: c52a1ad28de5ec447a225e11be0fe132, type: 3}
+--- !u!1 &389132970 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9102089459880986193, guid: 999c9df1ae9ff0641a8369f4be6b7ed5, type: 3}
+  m_PrefabInstance: {fileID: 1003491878}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &389132971
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 389132970}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a092355ac668f5458927fbf321158a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossAnimationController
+  animator: {fileID: 389132972}
+  idleStateName: Idle
+  moveStateName: Run
+  attackStateName: Attack
+  transitionDuration: 0.1
+--- !u!95 &389132972 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 8361180514612207390, guid: 999c9df1ae9ff0641a8369f4be6b7ed5, type: 3}
+  m_PrefabInstance: {fileID: 1003491878}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &390124435 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4949955557972128, guid: c7821bc923171f24094e69062402d005, type: 3}
@@ -6436,11 +6463,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4156798437703472, guid: 93acc49b5a9f4e84b89aa62e0282a2a3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.26999998
+      value: 0.265
       objectReference: {fileID: 0}
     - target: {fileID: 4156798437703472, guid: 93acc49b5a9f4e84b89aa62e0282a2a3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.15
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4156798437703472, guid: 93acc49b5a9f4e84b89aa62e0282a2a3, type: 3}
       propertyPath: m_LocalPosition.z
@@ -8757,7 +8784,16 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9102089459880986193, guid: 999c9df1ae9ff0641a8369f4be6b7ed5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 389132971}
+    - targetCorrespondingSourceObject: {fileID: 5059254776528938893, guid: 999c9df1ae9ff0641a8369f4be6b7ed5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1178302275}
+    - targetCorrespondingSourceObject: {fileID: 5059254776528938893, guid: 999c9df1ae9ff0641a8369f4be6b7ed5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1178302274}
   m_SourcePrefab: {fileID: 100100000, guid: 999c9df1ae9ff0641a8369f4be6b7ed5, type: 3}
 --- !u!1001 &1010766163
 PrefabInstance:
@@ -8785,7 +8821,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4731548797671380, guid: 37bf6b4eaddee8d448771b63238e03d1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.8278
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4731548797671380, guid: 37bf6b4eaddee8d448771b63238e03d1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -10128,6 +10164,48 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 431187572}
   m_SourcePrefab: {fileID: 100100000, guid: dc00aab85b301f242896a77c4b442ec0, type: 3}
+--- !u!1 &1178302272 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5059254776528938893, guid: 999c9df1ae9ff0641a8369f4be6b7ed5, type: 3}
+  m_PrefabInstance: {fileID: 1003491878}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1178302274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1178302272}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43d779e2db52e964baccdabdb202a526, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyWeaponHitbox
+  damage: 20
+  weaponCollider: {fileID: 1178302275}
+--- !u!136 &1178302275
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1178302272}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.27840725
+  m_Height: 1.0451468
+  m_Direction: 1
+  m_Center: {x: 0.027399773, y: 0.3775469, z: 0.0027481725}
 --- !u!1 &1181748859 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1218347679047942, guid: fa6105287f77b1240a0017f7d23434c2, type: 3}
@@ -10731,6 +10809,9 @@ GameObject:
   - component: {fileID: 1242799850}
   - component: {fileID: 1242799849}
   - component: {fileID: 1242799848}
+  - component: {fileID: 1242799853}
+  - component: {fileID: 1242799852}
+  - component: {fileID: 1242799851}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -10804,6 +10885,94 @@ Transform:
   - {fileID: 381906137}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!114 &1242799851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1242799847}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a31b75d7a6b2cf46a7b61464e9ab667, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossAI
+  target: {fileID: 192189092}
+  bossHealth: {fileID: 1242799852}
+  animationController: {fileID: 389132971}
+  weaponHitbox: {fileID: 1178302274}
+  rb: {fileID: 1242799849}
+  detectionRange: 12
+  leashRange: 25
+  returnReachDistance: 1
+  moveSpeed: 3.5
+  phase2MoveSpeed: 4.5
+  turnSpeed: 180
+  destinationUpdateInterval: 0.2
+  attackRange: 4
+  attackCooldown: 3.5
+  phase2AttackCooldown: 2.8
+  normalDamage: 20
+  enhancedDamage: 35
+  attackDuration: 2.07
+  hitStartTime: 0.45
+  hitEndTime: 0.6
+  attackFallbackDuration: 2.5
+  areaAttackRange: 4.5
+  areaAttackDamage: 25
+  areaAttackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  areaAttackOrigin: {fileID: 0}
+  areaAttackEffectPrefab: {fileID: 0}
+  enhancedAttackEffectPrefab: {fileID: 0}
+  phase2Threshold: 0.5
+  phaseTransitionDuration: 1.5
+  phaseTransitionEffectPrefab: {fileID: 0}
+--- !u!114 &1242799852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1242799847}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 262f046dbd5d4694cb2841e73da5354f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossHealth
+  maxHP: 800
+  experienceReward: 500
+  destroyDelay: 3
+  deathEffectPrefab: {fileID: 413390137657581023, guid: 9f3d0ee1f326c4742bb9116c535a849e, type: 3}
+  deathEffectOffset: {x: 0, y: 2.5, z: 0}
+  damageNumberPrefab: {fileID: 6814029561285066208, guid: 3d84588f401fd03458ac6ae07c5413fd, type: 3}
+  damageNumberOffset: {x: 0, y: 5.5, z: 0}
+  playerStats: {fileID: 192189099}
+  colliders: []
+  disableOnDeath: []
+--- !u!195 &1242799853
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1242799847}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 1.5
+  m_Speed: 3.5
+  m_Acceleration: 12
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 5
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4
 --- !u!1 &1249033532 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1836039897307064, guid: 37bf6b4eaddee8d448771b63238e03d1, type: 3}
