@@ -69,11 +69,12 @@ public class PlayerCombat : MonoBehaviour
     }
 
     /// <summary>
-    /// 現在の攻撃力で敵にダメージを与える。
+    /// 現在の攻撃力で相手にダメージを与える。
+    /// 相手が雑魚かボスかは区別せず、IDamageable として扱う。
     /// </summary>
-    public void ApplyDamage(EnemyHealth enemyHealth)
+    public void ApplyDamage(IDamageable target)
     {
-        if (enemyHealth == null || enemyHealth.IsDead)
+        if (target == null || target.IsDead)
         {
             return;
         }
@@ -89,7 +90,7 @@ public class PlayerCombat : MonoBehaviour
 
         int damage = playerStats.AttackPower;
 
-        enemyHealth.TakeDamage(damage);
+        target.TakeDamage(damage);
 
         Debug.Log(
             $"敵に {damage} ダメージを与えた！ " +

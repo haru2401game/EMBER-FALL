@@ -11,9 +11,9 @@ public class PlayerWeaponHitbox : MonoBehaviour
 
     private bool isAttackActive;
 
-    // 1回の攻撃で、すでにダメージを与えた敵を記録する
-    private readonly HashSet<EnemyHealth> hitEnemies =
-        new HashSet<EnemyHealth>();
+    // 1回の攻撃で、すでにダメージを与えた相手を記録する
+    private readonly HashSet<IDamageable> hitTargets =
+        new HashSet<IDamageable>();
 
     private void Awake()
     {
@@ -49,7 +49,7 @@ public class PlayerWeaponHitbox : MonoBehaviour
             return;
         }
 
-        hitEnemies.Clear();
+        hitTargets.Clear();
         isAttackActive = true;
         weaponCollider.enabled = true;
     }
@@ -74,18 +74,24 @@ public class PlayerWeaponHitbox : MonoBehaviour
             return;
         }
 
-        // 敵の子オブジェクトに接触しても
-        // 親にあるEnemyHealthを取得する
-        EnemyHealth enemyHealth =
-            other.GetComponentInParent<EnemyHealth>();
-
-        if (enemyHealth == null || enemyHealth.IsDead)
+        // 自分自身（プレイヤー）のColliderには当てない
+        if (other.transform.IsChildOf(transform.root))
         {
             return;
         }
 
-        // 同じ攻撃で同じ敵に複数回ダメージを与えない
-        if (!hitEnemies.Add(enemyHealth))
+        // 敵の子オブジェクトに接触しても、親にある
+        // ダメージを受けられるコンポーネント（雑魚・ボスなど）を取得する
+        IDamageable target =
+            other.GetComponentInParent<IDamageable>();
+
+        if (!IsValidTarget(target))
+        {
+            return;
+        }
+
+        // 同じ攻撃で同じ相手に複数回ダメージを与えない
+        if (!hitTargets.Add(target))
         {
             return;
         }
@@ -105,7 +111,27 @@ public class PlayerWeaponHitbox : MonoBehaviour
         }
 
         // 実際のダメージ計算はPlayerCombatに任せる
-        playerCombat.ApplyDamage(enemyHealth);
+        playerCombat.ApplyDamage(target);
+    }
+
+    /// <summary>
+    /// ダメージを与えられる相手か確認する。
+    /// インターフェース型の変数では Unity の「破棄済みオブジェクトは null と等しい」
+    /// という判定が働かないため、MonoBehaviour として破棄済みかどうかも確認する。
+    /// </summary>
+    private static bool IsValidTarget(IDamageable target)
+    {
+        if (target == null)
+        {
+            return false;
+        }
+
+        if (target is Object unityObject && unityObject == null)
+        {
+            return false;
+        }
+
+        return !target.IsDead;
     }
 
     private void OnDisable()
