@@ -94,7 +94,7 @@ public class PlayerHealth : MonoBehaviour
             maxHP = Mathf.Max(1, saveData.maxHP);
             currentHP = Mathf.Clamp(saveData.currentHP, 0, maxHP);
 
-            Debug.Log(
+            GameLog.Log(
                 $"HPデータを復元しました。HP: {currentHP}/{maxHP}",
                 this
             );
@@ -103,7 +103,7 @@ public class PlayerHealth : MonoBehaviour
         {
             currentHP = maxHP;
 
-            Debug.Log(
+            GameLog.Log(
                 $"初期HPを設定しました。HP: {currentHP}/{maxHP}",
                 this
             );
@@ -155,7 +155,7 @@ public class PlayerHealth : MonoBehaviour
 
         SaveHealth();
 
-        Debug.Log(
+        GameLog.Log(
             $"レベルアップ！ Lv.{newLevel} / "
             + $"最大HPが {maxHP} になりました。HPを全回復しました。",
             this
@@ -188,7 +188,7 @@ public class PlayerHealth : MonoBehaviour
         // 現在HPは変更せず、最大HPだけ保存する。
         SaveHealth();
 
-        Debug.Log(
+        GameLog.Log(
             $"スキル効果：最大HPが {amount} 増加しました。"
             + $" HP: {currentHP}/{maxHP}",
             this
@@ -211,7 +211,7 @@ public class PlayerHealth : MonoBehaviour
         ShowDamageNumber(damage);
         SaveHealth();
 
-        Debug.Log(
+        GameLog.Log(
             $"プレイヤーが {damage} ダメージを受けた。 "
             + $"HP: {currentHP}/{maxHP}",
             this
@@ -296,7 +296,7 @@ public class PlayerHealth : MonoBehaviour
 
         stateController?.Die();
 
-        Debug.Log("プレイヤーが死亡しました。", this);
+        GameLog.Log("プレイヤーが死亡しました。", this);
 
         // 待ち時間・フェード・シーンの切り替えはマネージャーに任せる
         if (sceneManager != null)

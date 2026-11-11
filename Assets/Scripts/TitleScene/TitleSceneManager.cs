@@ -1,9 +1,13 @@
 
-using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+/// <summary>
+/// タイトル画面。各ボタンから呼び出し、フェードアウトしてからゲームシーンへ切り替える。
+/// ・NEW GAME：セーブデータを削除して、はじめから始める
+/// ・CONTINUE：セーブデータがある場合だけ、つづきから始める
+/// フェードとシーンの切り替えは SceneFader に任せる。
+/// </summary>
 public class TitleSceneManager : MonoBehaviour
 {
     [Header("シーン設定")]
@@ -12,23 +16,24 @@ public class TitleSceneManager : MonoBehaviour
     [Header("ボタン設定")]
     [SerializeField] private Button continueButton;
 
-    [Header("フェード設定")]
-    [SerializeField] private Image fadeImage;
-    [SerializeField, Min(0f)] private float fadeDuration = 1f;
+    [Header("フェード")]
+    [Tooltip("未設定なら同じオブジェクトから探し、なければシーンから探す。どちらにもなければ自動で追加する")]
+    [SerializeField] private SceneFader sceneFader;
 
-    private bool isTransitioning;
+    private void Awake()
+    {
+        if (sceneFader == null)
+            sceneFader = GetComponent<SceneFader>();
+
+        if (sceneFader == null)
+            sceneFader = FindFirstObjectByType<SceneFader>();
+
+        if (sceneFader == null)
+            sceneFader = gameObject.AddComponent<SceneFader>();
+    }
 
     private void Start()
     {
-        // タイトル画面開始時は透明にする
-        if (fadeImage != null)
-        {
-            Color color = fadeImage.color;
-            color.a = 0f;
-            fadeImage.color = color;
-            fadeImage.raycastTarget = false;
-        }
-
         // セーブデータがある場合のみ「つづきから」を有効にする
         UpdateContinueButton();
     }
@@ -39,13 +44,14 @@ public class TitleSceneManager : MonoBehaviour
     /// </summary>
     public void StartNewGame()
     {
-        if (isTransitioning)
+        // フェード中に押された場合は、セーブデータを消さずに無視する
+        if (sceneFader.IsLoading)
             return;
 
         // 以前の進行状況を削除
         PlayerSaveData.DeleteSaveData();
 
-        StartCoroutine(TransitionToGameScene());
+        sceneFader.FadeOutAndLoad(gameSceneName);
     }
 
     /// <summary>
@@ -54,7 +60,7 @@ public class TitleSceneManager : MonoBehaviour
     /// </summary>
     public void ContinueGame()
     {
-        if (isTransitioning)
+        if (sceneFader.IsLoading)
             return;
 
         if (!PlayerSaveData.HasSaveData())
@@ -68,7 +74,7 @@ public class TitleSceneManager : MonoBehaviour
             return;
         }
 
-        StartCoroutine(TransitionToGameScene());
+        sceneFader.FadeOutAndLoad(gameSceneName);
     }
 
     /// <summary>
@@ -86,41 +92,5 @@ public class TitleSceneManager : MonoBehaviour
         }
 
         continueButton.interactable = PlayerSaveData.HasSaveData();
-    }
-
-    /// <summary>
-    /// フェードアウトしてゲームシーンへ遷移する。
-    /// </summary>
-    private IEnumerator TransitionToGameScene()
-    {
-        isTransitioning = true;
-
-        // フェード画像が設定されている場合はフェードアウト
-        if (fadeImage != null)
-        {
-            fadeImage.raycastTarget = true;
-
-            Color color = fadeImage.color;
-            float elapsedTime = 0f;
-
-            while (elapsedTime < fadeDuration)
-            {
-                elapsedTime += Time.unscaledDeltaTime;
-
-                color.a = fadeDuration > 0f
-                    ? Mathf.Clamp01(elapsedTime / fadeDuration)
-                    : 1f;
-
-                fadeImage.color = color;
-
-                yield return null;
-            }
-
-            color.a = 1f;
-            fadeImage.color = color;
-        }
-
-        // フェード完了後にゲームシーンへ遷移
-        SceneManager.LoadScene(gameSceneName);
     }
 }

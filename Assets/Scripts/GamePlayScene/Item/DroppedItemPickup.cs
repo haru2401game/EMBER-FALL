@@ -92,7 +92,7 @@ public class DroppedItemPickup : MonoBehaviour
         PlayPickupEffect();
         PlayPickupSE();
 
-        Debug.Log(
+        GameLog.Log(
             $"アイテムを取得しました！ {itemId} x{amount}",
             this
         );

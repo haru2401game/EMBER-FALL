@@ -64,7 +64,7 @@ public class EnemySpawner : MonoBehaviour
             }
 
             // 次の敵を生成するまで待機する
-            Debug.Log(
+            GameLog.Log(
                 $"[{gameObject.name}] 担当する敵が死亡しました。" +
                 $"{respawnDelay}秒後に再出現します。",
                 this
@@ -189,7 +189,7 @@ public class EnemySpawner : MonoBehaviour
             currentEnemy = spawnedEnemy;
             currentEnemyHealth = enemyHealth;
 
-            Debug.Log(
+            GameLog.Log(
                 $"[{gameObject.name}] 敵を1体生成しました。",
                 spawnedEnemy
             );

@@ -82,7 +82,7 @@ public class PlayerLevelUpEffect : MonoBehaviour
             Quaternion.identity
         );
 
-        Debug.Log(
+        GameLog.Log(
             $"レベルアップエフェクト再生：Lv.{newLevel}",
             this
         );

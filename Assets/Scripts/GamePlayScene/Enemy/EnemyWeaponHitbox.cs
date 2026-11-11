@@ -90,7 +90,7 @@ public class EnemyWeaponHitbox : MonoBehaviour
 
         playerHealth.TakeDamage(activeDamage);
 
-        Debug.Log(
+        GameLog.Log(
             $"敵の攻撃が命中！ ダメージ: {activeDamage}",
             this
         );

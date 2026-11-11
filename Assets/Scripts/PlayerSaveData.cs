@@ -84,7 +84,7 @@ public class PlayerSaveData
         PlayerPrefs.SetString(SaveKey, json);
         PlayerPrefs.Save();
 
-        Debug.Log("プレイヤーのセーブデータを保存しました。");
+        GameLog.Log("プレイヤーのセーブデータを保存しました。");
     }
 
     /// <summary>
@@ -168,7 +168,7 @@ public class PlayerSaveData
                 return LoadResult.Corrupted;
             }
 
-            Debug.Log(
+            GameLog.Log(
                 $"セーブデータをバージョン{fromVersion}から" +
                 $"{CurrentSaveVersion}へ移行しました。"
             );
@@ -278,7 +278,7 @@ public class PlayerSaveData
         PlayerPrefs.DeleteKey(SaveKey);
         PlayerPrefs.Save();
 
-        Debug.Log("プレイヤーのセーブデータを削除しました。");
+        GameLog.Log("プレイヤーのセーブデータを削除しました。");
     }
 
     /// <summary>
@@ -302,7 +302,7 @@ public class PlayerSaveData
 
         saveData.Save();
 
-        Debug.Log(
+        GameLog.Log(
             $"リスタート準備完了。HP: {saveData.currentHP}/{saveData.maxHP}"
         );
     }

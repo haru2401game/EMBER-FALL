@@ -803,7 +803,7 @@ public class BossAI : MonoBehaviour
 
         ChangeState(BossState.PhaseTransition);
 
-        Debug.Log("Bossがフェーズ2に移行しました。", this);
+        GameLog.Log("Bossがフェーズ2に移行しました。", this);
     }
 
     private void UpdatePhaseTransition()

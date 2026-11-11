@@ -71,11 +71,11 @@ public class ItemInventorySaveManager : MonoBehaviour
         if (saveData != null)
         {
             inventory.LoadFromSaveData(saveData);
-            Debug.Log("アイテム所持数を復元しました。", this);
+            GameLog.Log("アイテム所持数を復元しました。", this);
         }
         else
         {
-            Debug.Log("アイテムの保存データがないため、初期状態にします。", this);
+            GameLog.Log("アイテムの保存データがないため、初期状態にします。", this);
         }
 
         // セーブデータの有無にかかわらず、復元処理の完了を通知する。
@@ -115,6 +115,6 @@ public class ItemInventorySaveManager : MonoBehaviour
 
         saveData.Save();
 
-        Debug.Log("アイテム所持数を保存しました。", this);
+        GameLog.Log("アイテム所持数を保存しました。", this);
     }
 }

@@ -69,7 +69,7 @@ public class PlayerStats : MonoBehaviour
             currentExperience = Mathf.Max(0, saveData.currentExperience);
             totalExperience = Mathf.Max(0, saveData.totalExperience);
 
-            Debug.Log(
+            GameLog.Log(
                 $"プレイヤーデータを復元しました。Lv.{level} / " +
                 $"経験値: {currentExperience} / 累計: {totalExperience}",
                 this
@@ -110,7 +110,7 @@ public class PlayerStats : MonoBehaviour
             int.MaxValue
         );
 
-        Debug.Log(
+        GameLog.Log(
             $"経験値を {amount} 獲得！ " +
             $"現在の経験値: {currentExperience}/{ExperienceToNextLevel}",
             this
@@ -136,7 +136,7 @@ public class PlayerStats : MonoBehaviour
 
             attackPower = CalculateAttackPower();
 
-            Debug.Log(
+            GameLog.Log(
                 $"レベルアップ！ Lv.{level} / 攻撃力: {attackPower}",
                 this
             );
@@ -199,7 +199,7 @@ public class PlayerStats : MonoBehaviour
 
         NotifyStatsChanged();
 
-        Debug.Log(
+        GameLog.Log(
             $"スキル効果を反映しました。攻撃力: {attackPower}",
             this
         );
@@ -234,9 +234,12 @@ public class PlayerStats : MonoBehaviour
         OnStatsChanged?.Invoke();
     }
 
+#if UNITY_EDITOR
+    // デバッグ用：Inspectorの右クリックメニューから経験値を追加する（エディタでのみコンパイルされる）
     [ContextMenu("デバッグ/経験値を100追加")]
     private void DebugAddExperience()
     {
         AddExperience(100);
     }
+#endif
 }

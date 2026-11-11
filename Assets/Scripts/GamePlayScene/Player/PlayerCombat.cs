@@ -92,7 +92,7 @@ public class PlayerCombat : MonoBehaviour
 
         target.TakeDamage(damage);
 
-        Debug.Log(
+        GameLog.Log(
             $"敵に {damage} ダメージを与えた！ " +
             $"現在の攻撃力: {playerStats.AttackPower}",
             this

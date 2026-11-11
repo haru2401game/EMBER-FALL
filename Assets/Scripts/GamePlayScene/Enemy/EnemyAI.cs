@@ -463,7 +463,7 @@ public class EnemyAI : MonoBehaviour
 
         animationController?.PlayDeath();
 
-        Debug.Log(
+        GameLog.Log(
             $"{gameObject.name}: 死亡処理を開始しました。",
             this
         );

@@ -45,7 +45,7 @@ public class ItemInventory : MonoBehaviour
 
         itemCounts[itemId] = currentCount + amount;
 
-        Debug.Log(
+        GameLog.Log(
             $"アイテム追加：{itemId} x{amount}（所持数：{itemCounts[itemId]}）",
             this
         );
@@ -74,7 +74,7 @@ public class ItemInventory : MonoBehaviour
         else
             itemCounts[itemId] = remaining;
 
-        Debug.Log($"アイテム消費：{itemId} x{amount}", this);
+        GameLog.Log($"アイテム消費：{itemId} x{amount}", this);
 
         OnInventoryChanged?.Invoke();
         return true;

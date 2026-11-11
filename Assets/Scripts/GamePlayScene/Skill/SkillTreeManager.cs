@@ -309,7 +309,7 @@ public class SkillTreeManager : MonoBehaviour
         // Save the updated skill levels.
         SaveSkillLevels();
 
-        Debug.Log(
+        GameLog.Log(
             $"Skill upgrade successful: {skill.DisplayName} " +
             $"Lv.{currentLevel} -> Lv.{nextLevel} " +
             $"(Coins spent: {cost})",

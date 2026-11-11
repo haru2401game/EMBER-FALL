@@ -113,7 +113,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         // ダメージ数値をポップアップ表示する。
         ShowDamageNumber(damage);
 
-        Debug.Log(
+        GameLog.Log(
             $"{gameObject.name} が {damage} ダメージを受けた。" +
             $" HP: {currentHP}/{maxHP}",
             this
@@ -180,7 +180,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         // アイテムドロップ処理を実行する。
         enemyItemDrop?.DropItem();
 
-        Debug.Log($"{gameObject.name} が死亡しました。", this);
+        GameLog.Log($"{gameObject.name} が死亡しました。", this);
 
         // 経験値の付与（＝セーブ）が終わってから通知する。
         // 撃破数などの集計を先に更新し、そのあとでクリア判定などの個別処理に通知する。
@@ -238,7 +238,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     {
         if (experienceReward <= 0)
         {
-            Debug.Log(
+            GameLog.Log(
                 $"{gameObject.name} の獲得経験値は0です。",
                 this
             );
@@ -261,7 +261,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         playerStats.AddExperience(experienceReward);
 
-        Debug.Log(
+        GameLog.Log(
             $"{gameObject.name} を倒した！ " +
             $"経験値 {experienceReward} を獲得。",
             this

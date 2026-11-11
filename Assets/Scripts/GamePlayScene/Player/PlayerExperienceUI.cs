@@ -101,7 +101,7 @@ public class PlayerExperienceUI : MonoBehaviour
 
     private void HandleLevelUp(int newLevel)
     {
-        Debug.Log($"プレイヤーがレベル {newLevel} になりました！", this);
+        GameLog.Log($"プレイヤーがレベル {newLevel} になりました！", this);
         UpdateUI();
     }
 }
