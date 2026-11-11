@@ -21,6 +21,9 @@ public class SkillTreeUIController : MonoBehaviour
     [SerializeField] private SkillTreeManager skillTreeManager;
     [SerializeField] private ItemInventory inventory;
 
+    [Tooltip("カーソルの表示を依頼する相手。未設定ならシーンから探す")]
+    [SerializeField] private GamePlaySceneManager sceneManager;
+
     [Header("操作設定")]
     [SerializeField] private KeyCode toggleKey = KeyCode.Q;
     [SerializeField] private KeyCode closeKey = KeyCode.Escape;
@@ -28,8 +31,6 @@ public class SkillTreeUIController : MonoBehaviour
 
     private bool isOpen;
     private float previousTimeScale = 1f;
-    private CursorLockMode previousCursorLockMode;
-    private bool previousCursorVisible;
 
     public bool IsOpen => isOpen;
 
@@ -54,6 +55,11 @@ public class SkillTreeUIController : MonoBehaviour
         if (inventory == null)
         {
             inventory = FindFirstObjectByType<ItemInventory>();
+        }
+
+        if (sceneManager == null)
+        {
+            sceneManager = FindFirstObjectByType<GamePlaySceneManager>();
         }
 
         if (skillTreeManager == null)
@@ -120,8 +126,6 @@ public class SkillTreeUIController : MonoBehaviour
         }
 
         previousTimeScale = Time.timeScale;
-        previousCursorLockMode = Cursor.lockState;
-        previousCursorVisible = Cursor.visible;
 
         isOpen = true;
         skillTreePanel.SetActive(true);
@@ -131,9 +135,11 @@ public class SkillTreeUIController : MonoBehaviour
             Time.timeScale = 0f;
         }
 
-        // UI操作ができるようにカーソルを表示する。
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        // UI操作ができるよう、マネージャーにカーソルの表示を依頼する。
+        if (sceneManager != null)
+        {
+            sceneManager.RequestCursorVisible(this);
+        }
 
         RefreshUI();
     }
@@ -156,9 +162,11 @@ public class SkillTreeUIController : MonoBehaviour
             Time.timeScale = previousTimeScale;
         }
 
-        // 開く前のカーソル状態に戻す。
-        Cursor.lockState = previousCursorLockMode;
-        Cursor.visible = previousCursorVisible;
+        // カーソルの表示の依頼を取り消す。
+        if (sceneManager != null)
+        {
+            sceneManager.CancelCursorVisible(this);
+        }
     }
 
     /// <summary>
@@ -196,8 +204,11 @@ public class SkillTreeUIController : MonoBehaviour
                 Time.timeScale = previousTimeScale;
             }
 
-            Cursor.lockState = previousCursorLockMode;
-            Cursor.visible = previousCursorVisible;
+            // シーン遷移でマネージャーが先に破棄されている場合もあるため、Unityのnull判定で確認する
+            if (sceneManager != null)
+            {
+                sceneManager.CancelCursorVisible(this);
+            }
         }
     }
 }

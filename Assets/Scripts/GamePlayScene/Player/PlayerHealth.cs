@@ -1,7 +1,5 @@
 
-using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 /// <summary>
 /// プレイヤーのHP、ダメージ、死亡処理を管理する。
@@ -28,11 +26,9 @@ public class PlayerHealth : MonoBehaviour
     [Header("ダメージ演出")]
     [SerializeField] private DamageScreenEffect damageScreenEffect;
 
-    [Header("ゲームオーバー設定")]
-    [SerializeField] private string gameOverSceneName = "GameOverScene";
-
-    [Tooltip("死亡アニメーションを再生してから遷移するまでの秒数")]
-    [SerializeField, Min(0f)] private float gameOverTransitionDelay = 1.5f;
+    [Header("ゲームオーバー")]
+    [Tooltip("ゲームオーバーへの遷移を依頼する相手。未設定ならシーンから探す")]
+    [SerializeField] private GamePlaySceneManager sceneManager;
 
     private int currentHP;
     private bool isDead;
@@ -58,6 +54,9 @@ public class PlayerHealth : MonoBehaviour
 
         if (playerController == null)
             playerController = GetComponent<PlayerController>();
+
+        if (sceneManager == null)
+            sceneManager = FindFirstObjectByType<GamePlaySceneManager>();
 
         if (rb == null)
             rb = GetComponent<Rigidbody>();
@@ -299,27 +298,18 @@ public class PlayerHealth : MonoBehaviour
 
         Debug.Log("プレイヤーが死亡しました。", this);
 
-        StartCoroutine(TransitionToGameOverScene());
-    }
-
-    /// <summary>
-    /// 指定時間待機してGameOverSceneへ遷移する。
-    /// </summary>
-    private IEnumerator TransitionToGameOverScene()
-    {
-        yield return new WaitForSecondsRealtime(
-            gameOverTransitionDelay
-        );
-
-        if (string.IsNullOrWhiteSpace(gameOverSceneName))
+        // 待ち時間・フェード・シーンの切り替えはマネージャーに任せる
+        if (sceneManager != null)
+        {
+            sceneManager.RequestGameOver();
+        }
+        else
         {
             Debug.LogError(
-                "ゲームオーバーシーン名が設定されていません。",
+                "PlayerHealth: GamePlaySceneManagerが見つからないため、" +
+                "ゲームオーバーに遷移できません。",
                 this
             );
-            yield break;
         }
-
-        SceneManager.LoadScene(gameOverSceneName);
     }
 }
