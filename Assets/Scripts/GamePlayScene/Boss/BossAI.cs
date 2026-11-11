@@ -1,4 +1,5 @@
 
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
@@ -27,7 +28,7 @@ public class BossAI : MonoBehaviour
         Dead
     }
 
-    private enum AttackType
+    public enum AttackType
     {
         Normal,
         Enhanced,
@@ -95,15 +96,28 @@ public class BossAI : MonoBehaviour
     private float attackFallbackDuration = 2.5f;
 
     [Header("範囲攻撃")]
+    [Tooltip("プレイヤーがこの距離以内なら範囲攻撃を選べる。" +
+             "範囲攻撃の判定の半径と同じ値にする。")]
     [SerializeField, Min(0.1f)]
     private float areaAttackRange = 4f;
 
     [SerializeField, Min(0)]
     private int areaAttackDamage = 25;
 
+    [Tooltip("範囲攻撃の判定。地面付近だけの平たい範囲にすると、ジャンプで避けられる。")]
     [SerializeField]
-    private LayerMask areaAttackLayers = ~0;
+    private EnemyWeaponHitbox areaAttackHitbox;
 
+    [Tooltip("範囲攻撃の判定を有効にしておく秒数（衝撃波が地面を走る一瞬）")]
+    [SerializeField, Min(0.02f)]
+    private float areaHitDuration = 0.15f;
+
+    [Tooltip("範囲攻撃の予兆表示。攻撃開始から攻撃判定が出るまで表示する。" +
+             "未設定の場合は、範囲攻撃の判定と同じオブジェクトのRendererを使う。")]
+    [SerializeField]
+    private Renderer areaAttackIndicator;
+
+    [Tooltip("範囲攻撃のエフェクトを出す位置。未設定ならボスの足元")]
     [SerializeField]
     private Transform areaAttackOrigin;
 
@@ -113,6 +127,30 @@ public class BossAI : MonoBehaviour
     [Header("攻撃演出")]
     [SerializeField]
     private GameObject enhancedAttackEffectPrefab;
+
+    [Tooltip("近接攻撃の振りかぶり中に出すパーティクル（ループするもの）。攻撃判定が出ると止める。")]
+    [SerializeField]
+    private GameObject meleeWindupEffectPrefab;
+
+    [Tooltip("振りかぶりのパーティクルを付ける位置（腕や手の骨など）。" +
+             "未設定ならボスの体の中心あたりに出す。")]
+    [SerializeField]
+    private Transform meleeWindupEffectPoint;
+
+    [Tooltip("振りかぶりのパーティクルの位置を指定しない場合の、ボスの足元からの高さ")]
+    [SerializeField, Min(0f)]
+    private float meleeWindupEffectHeight = 3f;
+
+    [Tooltip("近接攻撃の攻撃判定が出た瞬間に、着弾点（攻撃判定の足元）に出すパーティクル")]
+    [SerializeField]
+    private GameObject meleeImpactEffectPrefab;
+
+    [Header("攻撃範囲の予兆表示")]
+    [Tooltip("近接攻撃の範囲を示す表示（半透明の箱など）。" +
+             "攻撃開始から攻撃判定が出るまで表示する。" +
+             "未設定の場合は、攻撃判定と同じオブジェクトのRendererを使う。")]
+    [SerializeField]
+    private Renderer meleeAttackIndicator;
 
     [Header("フェーズ移行")]
     [SerializeField, Range(0.01f, 1f)]
@@ -143,12 +181,43 @@ public class BossAI : MonoBehaviour
     private bool hasEndedHitbox;
     private bool isReturning;
 
-    private readonly HashSet<PlayerHealth> areaHitPlayers =
-        new HashSet<PlayerHealth>();
+    // 範囲攻撃の判定を終える時刻
+    private float areaHitEndTime;
+
+    // 再生中の振りかぶりのパーティクル
+    private GameObject activeWindupEffect;
 
     public BossPhase CurrentPhase => currentPhase;
     public bool IsDead => currentState == BossState.Dead;
     public bool IsPlayerDetected => isPlayerDetected;
+
+    /// <summary>
+    /// プレイヤーと戦闘中か（追跡・攻撃・フェーズ移行中）。
+    /// </summary>
+    public bool IsEngaged => IsEngagedState(currentState);
+
+    /// <summary>
+    /// 戦闘を開始・終了したときに通知する。（true = 戦闘開始）
+    /// ボスのHPバーの表示切り替えなどに使う。
+    /// </summary>
+    public event Action<bool> OnEngagedChanged;
+
+    /// <summary>
+    /// フェーズが変わったときに通知する。
+    /// </summary>
+    public event Action<BossPhase> OnPhaseChanged;
+
+    /// <summary>攻撃（振りかぶり）を始めたときに通知する。</summary>
+    public event Action<AttackType> OnAttackStarted;
+
+    /// <summary>攻撃判定が出たときに通知する。</summary>
+    public event Action OnAttackHitStarted;
+
+    /// <summary>攻撃が終了・中断したときに通知する。</summary>
+    public event Action OnAttackEnded;
+
+    /// <summary>第2フェーズへの移行演出の秒数。</summary>
+    public float PhaseTransitionDuration => phaseTransitionDuration;
 
     private void Awake()
     {
@@ -180,6 +249,19 @@ public class BossAI : MonoBehaviour
 
         if (weaponHitbox != null)
             weaponHitbox.EndAttack();
+
+        if (meleeAttackIndicator == null && weaponHitbox != null)
+            meleeAttackIndicator = weaponHitbox.GetComponent<Renderer>();
+
+        if (areaAttackHitbox != null)
+            areaAttackHitbox.EndAttack();
+
+        if (areaAttackIndicator == null && areaAttackHitbox != null)
+            areaAttackIndicator = areaAttackHitbox.GetComponent<Renderer>();
+
+        // 攻撃していない間は表示しない
+        SetMeleeIndicatorVisible(false);
+        SetAreaIndicatorVisible(false);
     }
 
     private void OnEnable()
@@ -233,6 +315,13 @@ public class BossAI : MonoBehaviour
 
         if (weaponHitbox != null)
             weaponHitbox.EndAttack();
+
+        if (areaAttackHitbox != null)
+            areaAttackHitbox.EndAttack();
+
+        SetMeleeIndicatorVisible(false);
+        SetAreaIndicatorVisible(false);
+        StopWindupEffect();
     }
 
     public void SetTarget(Transform newTarget)
@@ -473,7 +562,7 @@ public class BossAI : MonoBehaviour
         if (distance > attackRange)
             return AttackType.Area;
 
-        int random = Random.Range(0, 3);
+        int random = UnityEngine.Random.Range(0, 3);
 
         switch (random)
         {
@@ -511,6 +600,16 @@ public class BossAI : MonoBehaviour
 
         ChangeState(BossState.Attack);
         animationController?.PlayAttack();
+
+        // 近接攻撃は、攻撃判定が出るまで範囲を表示して予兆にする。
+        // 範囲攻撃は範囲が違うため、この表示は使わない。
+        SetMeleeIndicatorVisible(type != AttackType.Area);
+        SetAreaIndicatorVisible(type == AttackType.Area);
+
+        if (type != AttackType.Area)
+            StartWindupEffect();
+
+        OnAttackStarted?.Invoke(type);
     }
 
     private void UpdateAttack()
@@ -521,12 +620,8 @@ public class BossAI : MonoBehaviour
             elapsed / Mathf.Max(0.1f, attackDuration)
         );
 
-        if (!hasTriggeredAttack && target != null)
-        {
-            RotateTowardsDirection(
-                target.position - transform.position
-            );
-        }
+        // 攻撃中は回転しない。
+        // 攻撃開始時の向きで範囲を固定し、予兆表示を見て横に避けられるようにする。
 
         // 攻撃判定開始
         if (!hasTriggeredAttack &&
@@ -548,6 +643,18 @@ public class BossAI : MonoBehaviour
             hasEndedHitbox = true;
         }
 
+        // 範囲攻撃の判定終了（判定は衝撃波の一瞬だけ出す）
+        if (hasTriggeredAttack &&
+            !hasEndedHitbox &&
+            currentAttack == AttackType.Area &&
+            Time.time >= areaHitEndTime)
+        {
+            if (areaAttackHitbox != null)
+                areaAttackHitbox.EndAttack();
+
+            hasEndedHitbox = true;
+        }
+
         // アニメーション時間で終了判定
         if (elapsed >= attackDuration ||
             elapsed >= attackFallbackDuration)
@@ -563,16 +670,27 @@ public class BossAI : MonoBehaviour
 
         hasTriggeredAttack = true;
 
+        // 攻撃判定が出たら予兆表示を消す
+        SetMeleeIndicatorVisible(false);
+        SetAreaIndicatorVisible(false);
+        StopWindupEffect();
+
+        OnAttackHitStarted?.Invoke();
+
         switch (currentAttack)
         {
             case AttackType.Normal:
                 if (weaponHitbox != null)
                     weaponHitbox.BeginAttack(normalDamage);
+
+                SpawnMeleeImpactEffect();
                 break;
 
             case AttackType.Enhanced:
                 if (weaponHitbox != null)
                     weaponHitbox.BeginAttack(enhancedDamage);
+
+                SpawnMeleeImpactEffect();
 
                 SpawnEffect(
                     enhancedAttackEffectPrefab,
@@ -591,10 +709,19 @@ public class BossAI : MonoBehaviour
         if (weaponHitbox != null)
             weaponHitbox.EndAttack();
 
+        if (areaAttackHitbox != null)
+            areaAttackHitbox.EndAttack();
+
+        SetMeleeIndicatorVisible(false);
+        SetAreaIndicatorVisible(false);
+        StopWindupEffect();
+
         hasEndedHitbox = true;
         hasTriggeredAttack = false;
 
         animationController?.EndAttack();
+
+        OnAttackEnded?.Invoke();
 
         if (currentState == BossState.Dead)
             return;
@@ -606,34 +733,25 @@ public class BossAI : MonoBehaviour
     // 円形範囲攻撃
     // ========================================
 
+    /// <summary>
+    /// 範囲攻撃の判定を一瞬だけ出す。
+    /// 判定は地面付近の平たい範囲なので、ジャンプして足が地面から離れていれば当たらない。
+    /// </summary>
     private void ExecuteAreaAttack()
     {
-        Vector3 center = areaAttackOrigin.position;
+        SpawnEffect(areaAttackEffectPrefab, areaAttackOrigin.position);
 
-        SpawnEffect(areaAttackEffectPrefab, center);
-
-        areaHitPlayers.Clear();
-
-        Collider[] hits = Physics.OverlapSphere(
-            center,
-            areaAttackRange,
-            areaAttackLayers,
-            QueryTriggerInteraction.Collide
-        );
-
-        foreach (Collider hit in hits)
+        if (areaAttackHitbox == null)
         {
-            PlayerHealth player =
-                hit.GetComponentInParent<PlayerHealth>();
-
-            if (player == null || player.IsDead)
-                continue;
-
-            if (!areaHitPlayers.Add(player))
-                continue;
-
-            player.TakeDamage(areaAttackDamage);
+            Debug.LogWarning(
+                "BossAI: 範囲攻撃の判定（Area Attack Hitbox）が設定されていません。",
+                this
+            );
+            return;
         }
+
+        areaAttackHitbox.BeginAttack(areaAttackDamage);
+        areaHitEndTime = Time.time + areaHitDuration;
     }
 
     // ========================================
@@ -657,6 +775,7 @@ public class BossAI : MonoBehaviour
     private void EnterPhase2()
     {
         currentPhase = BossPhase.Phase2;
+        OnPhaseChanged?.Invoke(currentPhase);
 
         if (currentState == BossState.Attack)
             EndAttack();
@@ -711,6 +830,13 @@ public class BossAI : MonoBehaviour
         if (weaponHitbox != null)
             weaponHitbox.EndAttack();
 
+        if (areaAttackHitbox != null)
+            areaAttackHitbox.EndAttack();
+
+        SetMeleeIndicatorVisible(false);
+        SetAreaIndicatorVisible(false);
+        StopWindupEffect();
+
         if (agent != null && agent.enabled)
         {
             if (agent.isOnNavMesh)
@@ -745,7 +871,15 @@ public class BossAI : MonoBehaviour
         if (currentState == newState)
             return;
 
+        bool wasEngaged = IsEngagedState(currentState);
+
         currentState = newState;
+
+        // 戦闘の開始・終了が切り替わったときだけ通知する
+        bool isEngaged = IsEngagedState(newState);
+
+        if (wasEngaged != isEngaged)
+            OnEngagedChanged?.Invoke(isEngaged);
 
         if (newState == BossState.Return)
             isReturning = false;
@@ -756,6 +890,16 @@ public class BossAI : MonoBehaviour
             if (agent.enabled && agent.isOnNavMesh)
                 agent.isStopped = false;
         }
+    }
+
+    /// <summary>
+    /// 戦闘中とみなす状態か。待機・帰還・死亡は戦闘中ではない。
+    /// </summary>
+    private static bool IsEngagedState(BossState state)
+    {
+        return state == BossState.Chase ||
+               state == BossState.Attack ||
+               state == BossState.PhaseTransition;
     }
 
     private void StopMovement()
@@ -795,12 +939,118 @@ public class BossAI : MonoBehaviour
         );
     }
 
+    /// <summary>
+    /// 近接攻撃の範囲表示を切り替える。
+    /// 見た目だけを切り替え、攻撃判定（Collider）には影響しない。
+    /// </summary>
+    private void SetMeleeIndicatorVisible(bool visible)
+    {
+        if (meleeAttackIndicator != null)
+            meleeAttackIndicator.enabled = visible;
+    }
+
+    /// <summary>
+    /// 範囲攻撃の範囲表示を切り替える。
+    /// 見た目だけを切り替え、攻撃判定（Collider）には影響しない。
+    /// </summary>
+    private void SetAreaIndicatorVisible(bool visible)
+    {
+        if (areaAttackIndicator != null)
+            areaAttackIndicator.enabled = visible;
+    }
+
     private void SpawnEffect(GameObject prefab, Vector3 position)
+    {
+        SpawnEffect(prefab, position, Quaternion.identity);
+    }
+
+    private void SpawnEffect(GameObject prefab, Vector3 position, Quaternion rotation)
     {
         if (prefab == null)
             return;
 
-        Instantiate(prefab, position, Quaternion.identity);
+        // 削除はパーティクル側の Stop Action（Destroy）に任せる
+        Instantiate(prefab, position, rotation);
+    }
+
+    /// <summary>
+    /// 振りかぶりのパーティクルを、腕などの位置に付けて再生する。
+    /// 腕の子として生成するので、アニメーションに合わせて一緒に動く。
+    /// </summary>
+    private void StartWindupEffect()
+    {
+        StopWindupEffect();
+
+        if (meleeWindupEffectPrefab == null)
+            return;
+
+        if (meleeWindupEffectPoint != null)
+        {
+            activeWindupEffect = Instantiate(
+                meleeWindupEffectPrefab,
+                meleeWindupEffectPoint.position,
+                meleeWindupEffectPoint.rotation,
+                meleeWindupEffectPoint
+            );
+        }
+        else
+        {
+            activeWindupEffect = Instantiate(
+                meleeWindupEffectPrefab,
+                transform.position + Vector3.up * meleeWindupEffectHeight,
+                transform.rotation,
+                transform
+            );
+        }
+    }
+
+    /// <summary>
+    /// 振りかぶりのパーティクルを止める。
+    /// 新しい粒の発生だけを止め、出ている粒は自然に消えるのを待ってから削除する。
+    /// </summary>
+    private void StopWindupEffect()
+    {
+        if (activeWindupEffect == null)
+        {
+            activeWindupEffect = null;
+            return;
+        }
+
+        // ボスの子のままだと、ボスの削除と一緒に途中で消えるため切り離す
+        activeWindupEffect.transform.SetParent(null, true);
+
+        ParticleSystem[] systems =
+            activeWindupEffect.GetComponentsInChildren<ParticleSystem>();
+
+        if (systems.Length == 0)
+        {
+            Destroy(activeWindupEffect);
+        }
+        else
+        {
+            foreach (ParticleSystem system in systems)
+                system.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        activeWindupEffect = null;
+    }
+
+    /// <summary>
+    /// 近接攻撃の着弾点（攻撃判定の足元）に砂ぼこりを出す。
+    /// </summary>
+    private void SpawnMeleeImpactEffect()
+    {
+        if (meleeImpactEffectPrefab == null)
+            return;
+
+        Vector3 position = weaponHitbox != null
+            ? weaponHitbox.transform.position
+            : transform.position + transform.forward * attackRange;
+
+        // 高さはボスの足元（地面）にそろえる
+        position.y = transform.position.y;
+
+        SpawnEffect(meleeImpactEffectPrefab, position, transform.rotation);
     }
 
     private void OnDrawGizmosSelected()

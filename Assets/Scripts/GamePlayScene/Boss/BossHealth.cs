@@ -53,6 +53,9 @@ public class BossHealth : MonoBehaviour, IDamageable
     public int MaxHP => maxHP;
     public bool IsDead => isDead;
 
+    /// <summary>死亡してからオブジェクトを削除するまでの秒数。</summary>
+    public float DestroyDelay => destroyDelay;
+
     public float HealthRatio =>
         (float)currentHP / Mathf.Max(1, maxHP);
 
