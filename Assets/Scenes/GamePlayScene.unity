@@ -1582,7 +1582,7 @@ Transform:
   m_GameObject: {fileID: 192189091}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 100}
+  m_LocalPosition: {x: 0, y: 1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -11709,14 +11709,14 @@ MonoBehaviour:
   attackRange: 4
   attackCooldown: 3.5
   phase2AttackCooldown: 2.8
-  normalDamage: 20
-  enhancedDamage: 35
+  normalDamage: 30
+  enhancedDamage: 40
   attackDuration: 2.07
   hitStartTime: 0.5
   hitEndTime: 0.55
   attackFallbackDuration: 2.5
   areaAttackRange: 7
-  areaAttackDamage: 25
+  areaAttackDamage: 50
   areaAttackHitbox: {fileID: 2102885204}
   areaHitDuration: 0.15
   areaAttackIndicator: {fileID: 2102885202}
@@ -11743,7 +11743,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 262f046dbd5d4694cb2841e73da5354f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHealth
-  maxHP: 500
+  maxHP: 2000
   experienceReward: 500
   destroyDelay: 3
   deathEffectPrefab: {fileID: 413390137657581023, guid: 9f3d0ee1f326c4742bb9116c535a849e, type: 3}
@@ -15999,7 +15999,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 43d779e2db52e964baccdabdb202a526, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyWeaponHitbox
-  damage: 20
+  damage: 30
   weaponCollider: {fileID: 1754090440}
 --- !u!65 &1754090440
 BoxCollider:
