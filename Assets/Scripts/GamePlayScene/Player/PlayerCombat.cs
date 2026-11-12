@@ -1,8 +1,15 @@
 
+using System;
 using UnityEngine;
 
 public class PlayerCombat : MonoBehaviour
 {
+    /// <summary>
+    /// 攻撃が当たったときに通知する。（当たった相手, その攻撃で倒したか）
+    /// ヒットストップなどの演出に使う。
+    /// </summary>
+    public event Action<IDamageable, bool> OnHitTarget;
+
     [Header("参照")]
     [SerializeField] private PlayerStats playerStats;
     [SerializeField] private PlayerWeaponHitbox weaponHitbox;
@@ -91,6 +98,8 @@ public class PlayerCombat : MonoBehaviour
         int damage = playerStats.AttackPower;
 
         target.TakeDamage(damage);
+
+        OnHitTarget?.Invoke(target, target.IsDead);
 
         GameLog.Log(
             $"敵に {damage} ダメージを与えた！ " +

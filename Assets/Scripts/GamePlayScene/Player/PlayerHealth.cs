@@ -1,4 +1,5 @@
 
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -38,6 +39,12 @@ public class PlayerHealth : MonoBehaviour
     public int MaxHP => maxHP;
     public bool IsDead => isDead;
     public bool IsInvincible => isInvincible;
+
+    /// <summary>
+    /// ダメージを受けたときに通知する。（受けたダメージ）
+    /// ヒットストップやカメラの揺れなどの演出に使う。
+    /// </summary>
+    public event Action<int> OnDamaged;
 
     private void Awake()
     {
@@ -210,6 +217,8 @@ public class PlayerHealth : MonoBehaviour
         damageScreenEffect?.Play();
         ShowDamageNumber(damage);
         SaveHealth();
+
+        OnDamaged?.Invoke(damage);
 
         GameLog.Log(
             $"プレイヤーが {damage} ダメージを受けた。 "

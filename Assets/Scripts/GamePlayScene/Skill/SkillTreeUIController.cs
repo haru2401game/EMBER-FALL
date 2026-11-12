@@ -30,7 +30,6 @@ public class SkillTreeUIController : MonoBehaviour
     [SerializeField] private bool pauseGameWhileOpen = true;
 
     private bool isOpen;
-    private float previousTimeScale = 1f;
 
     public bool IsOpen => isOpen;
 
@@ -125,14 +124,13 @@ public class SkillTreeUIController : MonoBehaviour
             return;
         }
 
-        previousTimeScale = Time.timeScale;
-
         isOpen = true;
         skillTreePanel.SetActive(true);
 
-        if (pauseGameWhileOpen)
+        // 時間の速さはマネージャーが管理するので、一時停止を依頼する
+        if (pauseGameWhileOpen && sceneManager != null)
         {
-            Time.timeScale = 0f;
+            sceneManager.RequestPause(this);
         }
 
         // UI操作ができるよう、マネージャーにカーソルの表示を依頼する。
@@ -157,9 +155,10 @@ public class SkillTreeUIController : MonoBehaviour
         isOpen = false;
         skillTreePanel.SetActive(false);
 
-        if (pauseGameWhileOpen)
+        // 一時停止の依頼を取り消す
+        if (sceneManager != null)
         {
-            Time.timeScale = previousTimeScale;
+            sceneManager.CancelPause(this);
         }
 
         // カーソルの表示の依頼を取り消す。
@@ -199,14 +198,10 @@ public class SkillTreeUIController : MonoBehaviour
         // シーン遷移などで破棄された場合も停止状態を残さない。
         if (isOpen)
         {
-            if (pauseGameWhileOpen)
-            {
-                Time.timeScale = previousTimeScale;
-            }
-
             // シーン遷移でマネージャーが先に破棄されている場合もあるため、Unityのnull判定で確認する
             if (sceneManager != null)
             {
+                sceneManager.CancelPause(this);
                 sceneManager.CancelCursorVisible(this);
             }
         }

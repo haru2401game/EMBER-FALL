@@ -436,6 +436,7 @@ Transform:
   - {fileID: 1762301459}
   - {fileID: 207037952}
   - {fileID: 1584125411}
+  - {fileID: 123476951}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &30077977 stripped
@@ -1269,6 +1270,93 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 1836039897307064, guid: 37bf6b4eaddee8d448771b63238e03d1, type: 3}
   m_PrefabInstance: {fileID: 1619192981}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &123476950
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 123476951}
+  - component: {fileID: 123476952}
+  m_Layer: 0
+  m_Name: CombatFeedback
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &123476951
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 123476950}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 28191252}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &123476952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 123476950}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a68411e76a35c844fa5c85b05dbe5361, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatFeedback
+  sceneManager: {fileID: 858864876}
+  cameraShaker: {fileID: 330585549}
+  playerCombat: {fileID: 192189101}
+  playerHealth: {fileID: 192189098}
+  bossAI: {fileID: 1242799851}
+  bossHealth: {fileID: 1242799852}
+  playerHit:
+    hitStopDuration: 0.05
+    hitStopRecover: 0
+    shakeStrength: 0.35
+    shakeSustain: 0
+  playerKill:
+    hitStopDuration: 0.08
+    hitStopRecover: 0
+    shakeStrength: 0.5
+    shakeSustain: 0
+  playerDamaged:
+    hitStopDuration: 0
+    hitStopRecover: 0
+    shakeStrength: 0.55
+    shakeSustain: 0
+  bossMeleeImpact:
+    hitStopDuration: 0
+    hitStopRecover: 0
+    shakeStrength: 0.6
+    shakeSustain: 0
+  bossMeleeShakeRadius: 15
+  bossAreaImpact:
+    hitStopDuration: 0
+    hitStopRecover: 0
+    shakeStrength: 1
+    shakeSustain: 0
+  bossAreaShakeRadius: 20
+  bossPhase2:
+    hitStopDuration: 0
+    hitStopRecover: 0
+    shakeStrength: 0.5
+    shakeSustain: 1
+  bossDefeated:
+    hitStopDuration: 0.12
+    hitStopRecover: 0.8
+    shakeStrength: 1
+    shakeSustain: 0
 --- !u!1 &133819173 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1836039897307064, guid: 37bf6b4eaddee8d448771b63238e03d1, type: 3}
@@ -3368,6 +3456,7 @@ GameObject:
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
+  - component: {fileID: 330585549}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -3515,6 +3604,23 @@ MonoBehaviour:
   maxHits: 32
   fadedAlpha: 0.3
   fadeDuration: 0.2
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dd8b0f9ad072e44898fadcd6356c59f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraShaker
+  enableShake: 1
+  maxOffset: 0.5
+  maxAngle: 4
+  frequency: 22
+  decayPerSecond: 1.6
 --- !u!1001 &330685003
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8506,6 +8612,8 @@ MonoBehaviour:
   gameOverSceneName: GameOverScene
   gameOverDelay: 1.5
   sceneFader: {fileID: 0}
+  hitStopTimeScale: 0.05
+  hitStopMinInterval: 0.2
   relockCursorOnClick: 1
 --- !u!114 &858864877
 MonoBehaviour:
@@ -12681,6 +12789,7 @@ MonoBehaviour:
   deathEffectOffset: {x: 0, y: 2.5, z: 0}
   damageNumberPrefab: {fileID: 6814029561285066208, guid: 3d84588f401fd03458ac6ae07c5413fd, type: 3}
   damageNumberOffset: {x: 0, y: 5.5, z: 0}
+  invincibleText: EVADE
   playerStats: {fileID: 192189099}
   colliders: []
   disableOnDeath: []

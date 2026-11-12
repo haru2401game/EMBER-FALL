@@ -216,6 +216,12 @@ public class BossAI : MonoBehaviour
     /// <summary>攻撃が終了・中断したときに通知する。</summary>
     public event Action OnAttackEnded;
 
+    /// <summary>
+    /// 攻撃判定が出た瞬間に、攻撃の種類と着弾した位置を通知する。
+    /// カメラの揺れなど、場所によって強さを変える演出に使う。
+    /// </summary>
+    public event Action<AttackType, Vector3> OnAttackImpact;
+
     /// <summary>第2フェーズへの移行演出の秒数。</summary>
     public float PhaseTransitionDuration => phaseTransitionDuration;
 
@@ -681,6 +687,12 @@ public class BossAI : MonoBehaviour
 
         OnAttackHitStarted?.Invoke();
 
+        Vector3 impactPosition = currentAttack == AttackType.Area
+            ? areaAttackOrigin.position
+            : GetMeleeImpactPosition();
+
+        OnAttackImpact?.Invoke(currentAttack, impactPosition);
+
         switch (currentAttack)
         {
             case AttackType.Normal:
@@ -1069,14 +1081,21 @@ public class BossAI : MonoBehaviour
         if (meleeImpactEffectPrefab == null)
             return;
 
+        SpawnEffect(meleeImpactEffectPrefab, GetMeleeImpactPosition(), transform.rotation);
+    }
+
+    /// <summary>
+    /// 近接攻撃の着弾点（攻撃判定の足元）。
+    /// </summary>
+    private Vector3 GetMeleeImpactPosition()
+    {
         Vector3 position = weaponHitbox != null
             ? weaponHitbox.transform.position
             : transform.position + transform.forward * attackRange;
 
         // 高さはボスの足元（地面）にそろえる
         position.y = transform.position.y;
-
-        SpawnEffect(meleeImpactEffectPrefab, position, transform.rotation);
+        return position;
     }
 
     private void OnDrawGizmosSelected()
