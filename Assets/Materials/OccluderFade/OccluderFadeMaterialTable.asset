@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 185cedea9103ab34091efca3b764c844, type: 3}
+  m_Name: OccluderFadeMaterialTable
+  m_EditorClassIdentifier: Assembly-CSharp::OccluderFadeMaterialTable
+  entries:
+  - original: {fileID: 2100000, guid: f7c2deb7be33c61418c105b4da4da2d8, type: 2}
+    faded: {fileID: 2100000, guid: 58c67a1f1cb4a7d49b4131360b1175c2, type: 2}
+  - original: {fileID: 2100000, guid: 546fdfe5df99cb34bb14981f56cfca29, type: 2}
+    faded: {fileID: 2100000, guid: 38908e107471bdc4a830968a856c2573, type: 2}
+  - original: {fileID: 2100000, guid: 9bceac9e437c11447a0839f938aaa270, type: 2}
+    faded: {fileID: 2100000, guid: b4126855a01b8334a95376d906d4715b, type: 2}
+  - original: {fileID: 2100000, guid: 7e5b0a9678b8426468b771b1050eeae4, type: 2}
+    faded: {fileID: 2100000, guid: 0bd2925d2bb252543a3b762e006821bb, type: 2}
+  - original: {fileID: 2100000, guid: 27eb693623b74ae409ad01480c04d7d2, type: 2}
+    faded: {fileID: 2100000, guid: 33a22da12da00714fab0864021b7f1e9, type: 2}
+  - original: {fileID: 2100000, guid: aa67d82998ecf8841a3adf9bfa27b1c2, type: 2}
+    faded: {fileID: 2100000, guid: 9cd22ecf860de944e8439bb6848840e1, type: 2}
+  - original: {fileID: 2100000, guid: 123ed9969563dc5468cd867af56caab9, type: 2}
+    faded: {fileID: 2100000, guid: 35d8b86a1c922ad4ba61c3d1100d4660, type: 2}
+  - original: {fileID: 2100000, guid: c47a8046d422cf44ab127456e4917876, type: 2}
+    faded: {fileID: 2100000, guid: 8708398cfc6d36c439dad451a9ad77a0, type: 2}
+  - original: {fileID: 2100000, guid: ca030f1a8877487408d9e0ba65b2ec80, type: 2}
+    faded: {fileID: 2100000, guid: 88577d564ae68aa4db6cd583fa110900, type: 2}
+  - original: {fileID: 2100000, guid: 4fe563c5f58ef3f428825ed56c445b80, type: 2}
+    faded: {fileID: 2100000, guid: af265b1650b1a3a48bd81f50bc91f9ba, type: 2}
+  - original: {fileID: 2100000, guid: 431d3f3310498c2488a88bac6acf6f84, type: 2}
+    faded: {fileID: 2100000, guid: e04ed647e8ff9e446ae19e2240380575, type: 2}
+  - original: {fileID: 2100000, guid: 94387ac3fe852d549966d245def277be, type: 2}
+    faded: {fileID: 2100000, guid: f57d27092b02d494db702012180eb0d2, type: 2}
+  - original: {fileID: 2100000, guid: 05c3b35dce48bfb44a9ce93ae526df18, type: 2}
+    faded: {fileID: 2100000, guid: 0a7164c1879f83942bb41569fda271e6, type: 2}
+  - original: {fileID: 2100000, guid: fc45bd3e9d781c6469cb7e33fd1c8bd0, type: 2}
+    faded: {fileID: 2100000, guid: f5ea418b930599542a6f889682cc09f2, type: 2}
+  - original: {fileID: 2100000, guid: 2852b271d0d088643a66c25efe4b5aa0, type: 2}
+    faded: {fileID: 2100000, guid: 3647f0bbbc7449443a4e2409310773fe, type: 2}
+  - original: {fileID: 2100000, guid: e2f44d83259a3c14abd33197677dbc91, type: 2}
+    faded: {fileID: 2100000, guid: f5f726c6313eec84ab519af86f551468, type: 2}
+  - original: {fileID: 2100000, guid: 0f7806b54edf71c4796d1c67899856bc, type: 2}
+    faded: {fileID: 2100000, guid: 6f93e7c5aec716c428c49c3f33596440, type: 2}
+  - original: {fileID: 2100000, guid: e773be4e8e6c49f41bb67bfe941451c0, type: 2}
+    faded: {fileID: 2100000, guid: 8e009d58bce407a43bc6e0cf164673ec, type: 2}
+  - original: {fileID: 2100000, guid: 35efd64ed4769b8459707c2739efe32a, type: 2}
+    faded: {fileID: 2100000, guid: 6eed09b9856e11847bc55178afc80b92, type: 2}
+  - original: {fileID: 2100000, guid: f9e8a256b2e009743bcefbdabbb05382, type: 2}
+    faded: {fileID: 2100000, guid: 80d922b7124e7e84ba578c07e51e2bd3, type: 2}
+  - original: {fileID: 2100000, guid: 1b487e4aa512c6c46b231d5aacdceae0, type: 2}
+    faded: {fileID: 2100000, guid: f188cab3e3672ff48a22e5c3ac2e2020, type: 2}
+  - original: {fileID: 2100000, guid: 50f27939f1ba130428274fee828f4aa5, type: 2}
+    faded: {fileID: 2100000, guid: 33521f2695b83294aa7b58bce9337cf1, type: 2}
+  - original: {fileID: 2100000, guid: 88faa5a91a671444399e4dd91c9dc1da, type: 2}
+    faded: {fileID: 2100000, guid: dde6404f11d45a74c83d57a605efa523, type: 2}
+  - original: {fileID: 2100000, guid: fb5ddc125e5f05b42a1269e0a08850eb, type: 2}
+    faded: {fileID: 2100000, guid: 16749f4c03ff8484685cd6d2a8c1a89f, type: 2}
