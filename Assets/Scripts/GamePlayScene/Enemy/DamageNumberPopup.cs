@@ -33,6 +33,14 @@ public class DamageNumberPopup : MonoBehaviour
 
     public void Initialize(int damage)
     {
+        Initialize(damage.ToString());
+    }
+
+    /// <summary>
+    /// 数字以外の文字（「EVADE」など）を表示する。
+    /// </summary>
+    public void Initialize(string text)
+    {
         if (damageText == null || canvasGroup == null)
         {
             Debug.LogWarning(
@@ -44,7 +52,7 @@ public class DamageNumberPopup : MonoBehaviour
             return;
         }
 
-        damageText.text = damage.ToString();
+        damageText.text = text;
         canvasGroup.alpha = 1f;
 
         startPosition = transform.position;

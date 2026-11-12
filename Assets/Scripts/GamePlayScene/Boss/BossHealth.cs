@@ -36,6 +36,11 @@ public class BossHealth : MonoBehaviour, IDamageable
     private Vector3 damageNumberOffset =
         new Vector3(0f, 2f, 0f);
 
+    [Header("無敵")]
+    [Tooltip("無敵中（帰還中など）に攻撃を受けたときに表示する文字")]
+    [SerializeField]
+    private string invincibleText = "EVADE";
+
     [Header("参照")]
     [SerializeField]
     private PlayerStats playerStats;
@@ -48,10 +53,12 @@ public class BossHealth : MonoBehaviour, IDamageable
 
     private int currentHP;
     private bool isDead;
+    private bool isInvincible;
 
     public int CurrentHP => currentHP;
     public int MaxHP => maxHP;
     public bool IsDead => isDead;
+    public bool IsInvincible => isInvincible;
 
     /// <summary>死亡してからオブジェクトを削除するまでの秒数。</summary>
     public float DestroyDelay => destroyDelay;
@@ -85,21 +92,19 @@ public class BossHealth : MonoBehaviour, IDamageable
         if (isDead || damage <= 0)
             return;
 
+        // 無敵中はダメージを受けず、無敵であることを文字で伝える
+        if (isInvincible)
+        {
+            ShowPopup(invincibleText);
+            return;
+        }
+
         int appliedDamage =
             Mathf.Min(damage, currentHP);
 
         currentHP -= appliedDamage;
 
-        if (damageNumberPrefab != null)
-        {
-            DamageNumberPopup popup = Instantiate(
-                damageNumberPrefab,
-                transform.position + damageNumberOffset,
-                Quaternion.identity
-            );
-
-            popup.Initialize(appliedDamage);
-        }
+        ShowPopup(appliedDamage.ToString());
 
         OnHealthChanged?.Invoke(currentHP, maxHP);
 
@@ -108,6 +113,43 @@ public class BossHealth : MonoBehaviour, IDamageable
             isDead = true;
             Die();
         }
+    }
+
+    /// <summary>
+    /// 無敵状態を切り替える。帰還中など、戦闘を仕切り直す間に使う。
+    /// </summary>
+    public void SetInvincible(bool invincible)
+    {
+        isInvincible = invincible;
+    }
+
+    /// <summary>
+    /// HPを全回復する。HPバーなどに伝わるよう、HPの変化を通知する。
+    /// </summary>
+    public void RestoreFullHealth()
+    {
+        if (isDead || currentHP == maxHP)
+            return;
+
+        currentHP = maxHP;
+        OnHealthChanged?.Invoke(currentHP, maxHP);
+    }
+
+    /// <summary>
+    /// ボスの頭上に、ダメージの数字や「EVADE」などの文字を出す。
+    /// </summary>
+    private void ShowPopup(string text)
+    {
+        if (damageNumberPrefab == null || string.IsNullOrEmpty(text))
+            return;
+
+        DamageNumberPopup popup = Instantiate(
+            damageNumberPrefab,
+            transform.position + damageNumberOffset,
+            Quaternion.identity
+        );
+
+        popup.Initialize(text);
     }
 
     private void Die()

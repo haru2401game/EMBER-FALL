@@ -49,6 +49,9 @@ public class BossHealthBar : MonoBehaviour
     private float hideTime = -1f;
     private bool isSubscribed;
 
+    // 第1フェーズのバーの色（仕切り直しで戻すため）
+    private Color phase1FillColor;
+
     private void Awake()
     {
         SetupSlider(healthSlider);
@@ -56,6 +59,9 @@ public class BossHealthBar : MonoBehaviour
 
         if (nameText != null)
             nameText.text = bossName;
+
+        if (fillImage != null)
+            phase1FillColor = fillImage.color;
 
         // 戦闘が始まるまでは表示しない
         SetVisible(false);
@@ -176,8 +182,13 @@ public class BossHealthBar : MonoBehaviour
 
     private void HandlePhaseChanged(BossAI.BossPhase phase)
     {
-        if (phase == BossAI.BossPhase.Phase2 && fillImage != null)
-            fillImage.color = phase2FillColor;
+        if (fillImage == null)
+            return;
+
+        // 第2フェーズは赤、仕切り直しで第1フェーズに戻ったら元の色にする
+        fillImage.color = phase == BossAI.BossPhase.Phase2
+            ? phase2FillColor
+            : phase1FillColor;
     }
 
     private void HandleDied(BossHealth _)
@@ -207,7 +218,9 @@ public class BossHealthBar : MonoBehaviour
         if (trailSlider == null)
             return;
 
-        if (immediate)
+        // HPが増えたとき（全回復など）は、残像バーもすぐに追いつかせる。
+        // 残像バーは減るときにだけ遅れて動く。
+        if (immediate || targetRatio >= trailSlider.value)
             trailSlider.value = targetRatio;
         else
             trailStartTime = Time.time + trailDelay;

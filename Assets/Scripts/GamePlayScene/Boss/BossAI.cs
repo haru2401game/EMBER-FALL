@@ -526,6 +526,10 @@ public class BossAI : MonoBehaviour
                 attackRange * 0.8f;
 
             isReturning = false;
+
+            // 戦闘の範囲から出たので、HPとフェーズを最初の状態に戻して仕切り直す
+            ResetBattle();
+
             ChangeState(BossState.Idle);
             return;
         }
@@ -772,6 +776,24 @@ public class BossAI : MonoBehaviour
             EnterPhase2();
     }
 
+    /// <summary>
+    /// 戦闘を仕切り直す。HPを全回復し、第2フェーズなら第1フェーズに戻す。
+    /// </summary>
+    private void ResetBattle()
+    {
+        if (bossHealth != null)
+            bossHealth.RestoreFullHealth();
+
+        if (currentPhase == BossPhase.Phase2)
+        {
+            currentPhase = BossPhase.Phase1;
+            agent.speed = moveSpeed;
+            OnPhaseChanged?.Invoke(currentPhase);
+        }
+
+        GameLog.Log("Bossが初期位置に戻り、HPとフェーズをリセットしました。", this);
+    }
+
     private void EnterPhase2()
     {
         currentPhase = BossPhase.Phase2;
@@ -883,6 +905,10 @@ public class BossAI : MonoBehaviour
 
         if (newState == BossState.Return)
             isReturning = false;
+
+        // 帰還中は無敵にして、帰っていく背中を一方的に攻撃できないようにする
+        if (bossHealth != null)
+            bossHealth.SetInvincible(newState == BossState.Return);
 
         if (newState == BossState.Chase ||
             newState == BossState.Return)

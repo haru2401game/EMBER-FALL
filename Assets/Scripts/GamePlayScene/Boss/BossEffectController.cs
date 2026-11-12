@@ -68,6 +68,9 @@ public class BossEffectController : MonoBehaviour
     private bool isSubscribed;
     private bool hasOverride;
 
+    // 前回のHP（HPが減ったときだけフラッシュさせるため）
+    private int lastHP = int.MaxValue;
+
     private void Awake()
     {
         propertyBlock = new MaterialPropertyBlock();
@@ -86,6 +89,9 @@ public class BossEffectController : MonoBehaviour
     {
         // BossHealth・BossAIのAwakeが済んでから購読する
         Subscribe();
+
+        if (bossHealth != null)
+            lastHP = bossHealth.CurrentHP;
     }
 
     private void OnDestroy()
@@ -151,13 +157,23 @@ public class BossEffectController : MonoBehaviour
 
     private void HandleHealthChanged(int currentHP, int maxHP)
     {
-        // HPが減ったときだけ光らせる（OnHealthChangedはダメージのたびに呼ばれる）
-        if (!isDying)
+        // HPが減ったときだけ光らせる（全回復のときには光らせない）
+        if (!isDying && currentHP < lastHP)
             hitFlashEndTime = Time.time + hitFlashDuration;
+
+        lastHP = currentHP;
     }
 
     private void HandlePhaseChanged(BossAI.BossPhase phase)
     {
+        // 第1フェーズに戻ったら（戦闘の仕切り直し）、赤い発光を消す
+        if (phase == BossAI.BossPhase.Phase1)
+        {
+            isPhase2 = false;
+            phaseTransitionEndTime = -1f;
+            return;
+        }
+
         if (phase != BossAI.BossPhase.Phase2)
             return;
 
