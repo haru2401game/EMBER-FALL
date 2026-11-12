@@ -45,6 +45,10 @@ public class PlayerStateController : MonoBehaviour
     [Header("アニメーション設定")]
     [SerializeField] private float transitionDuration = 0.15f;
 
+    [Header("攻撃")]
+    [Tooltip("攻撃の長さと、攻撃判定を出す区間。剣を振っている間だけ判定を出す")]
+    [SerializeField] private AttackHitWindow attackWindow = new AttackHitWindow(1.33f, 0.3f, 0.55f, 1.3f);
+
     [Header("安全策（アニメーション終了を検知できなかった場合）")]
     [Tooltip("攻撃状態をこの秒数で強制的に解除する。攻撃アニメより長くすること。")]
     [SerializeField, Min(0.1f)] private float attackFallbackDuration = 3f;
@@ -85,8 +89,9 @@ public class PlayerStateController : MonoBehaviour
 
     private Vector2 moveInput;
 
-    // 攻撃アニメーションのState判定用
-    private int attackStateHash;
+    // 今回の攻撃で、攻撃判定を出したか・消したか
+    private bool hasStartedHit;
+    private bool hasEndedHit;
 
     // 安全策用の開始時刻
     private float attackStartTime;
@@ -137,7 +142,6 @@ public class PlayerStateController : MonoBehaviour
 
         animator.applyRootMotion = false;
 
-        attackStateHash = Animator.StringToHash(attackStateName);
 
         if (playerCombat == null)
         {
@@ -164,7 +168,7 @@ public class PlayerStateController : MonoBehaviour
         CheckGrounded();
         ReadAttackInput();
 
-        CheckAttackAnimationEnd();
+        UpdateAttack();
         CheckHurtAnimationEnd();
 
         UpdateState();
@@ -212,43 +216,43 @@ public class PlayerStateController : MonoBehaviour
         isAttacking = true;
         attackStartTime = Time.time;
 
-        playerCombat?.BeginAttack();
+        // 攻撃判定は構えの間は出さず、剣を振っている区間に入ってから出す
+        hasStartedHit = false;
+        hasEndedHit = false;
 
         ChangeState(PlayerState.Attack);
     }
 
     /// <summary>
-    /// 攻撃アニメーションの終了を監視する。
+    /// 攻撃の進み具合に合わせて攻撃判定を出す・消し、攻撃の終わりを判定する。
+    /// 進み具合はAnimatorではなく、攻撃を始めてからの経過時間で判断する。
     /// </summary>
-    private void CheckAttackAnimationEnd()
+    private void UpdateAttack()
     {
-        if (!isAttacking || animator == null)
+        if (!isAttacking)
         {
             return;
         }
 
-        // 終了を検知できない場合でも、移動不能のまま固まらないようにする
-        if (Time.time - attackStartTime >= attackFallbackDuration)
+        float elapsed = Time.time - attackStartTime;
+        float progress = attackWindow.GetProgress(elapsed);
+
+        if (!hasStartedHit && attackWindow.IsInHitWindow(progress))
         {
-            EndAttack();
-            return;
+            playerCombat?.BeginAttack();
+            hasStartedHit = true;
         }
 
-        if (animator.IsInTransition(0))
+        if (hasStartedHit && !hasEndedHit && attackWindow.IsPastHitWindow(progress))
         {
-            return;
+            playerCombat?.EndAttack();
+            hasEndedHit = true;
         }
 
-        AnimatorStateInfo stateInfo =
-            animator.GetCurrentAnimatorStateInfo(0);
-
-        if (stateInfo.fullPathHash != attackStateHash &&
-            !stateInfo.IsName(attackStateName))
-        {
-            return;
-        }
-
-        if (stateInfo.normalizedTime >= 1f)
+        // 攻撃が終わったら解除する。
+        // 安全策：攻撃の長さの設定がおかしくても、移動不能のまま固まらないようにする
+        if (attackWindow.IsFinished(elapsed) ||
+            elapsed >= attackFallbackDuration)
         {
             EndAttack();
         }

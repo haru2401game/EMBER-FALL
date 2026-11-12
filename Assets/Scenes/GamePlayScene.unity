@@ -2094,6 +2094,12 @@ MonoBehaviour:
   dodgeStateName: Dodge
   hurtStateName: Hurt
   deadStateName: Dead
+  attackWindow:
+    clip: {fileID: -8731992131643994696, guid: 3d7c10dfb76b352458c6ee3cf1acd54f, type: 3}
+    playbackSpeed: 1.3
+    duration: 1.33
+    hitStart: 0.3
+    hitEnd: 0.55
 --- !u!114 &192189098
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12750,9 +12756,6 @@ MonoBehaviour:
   phase2AttackCooldown: 2.8
   normalDamage: 30
   enhancedDamage: 40
-  attackDuration: 2.07
-  hitStartTime: 0.5
-  hitEndTime: 0.55
   attackFallbackDuration: 2.5
   areaAttackRange: 7
   areaAttackDamage: 50
@@ -12770,6 +12773,12 @@ MonoBehaviour:
   phase2Threshold: 0.5
   phaseTransitionDuration: 1.5
   phaseTransitionEffectPrefab: {fileID: 0}
+  attackWindow:
+    clip: {fileID: 7400000, guid: 73d46114397df2342bccbac2de05a72c, type: 2}
+    playbackSpeed: 1
+    duration: 2.07
+    hitStart: 0.5
+    hitEnd: 0.55
 --- !u!114 &1242799852
 MonoBehaviour:
   m_ObjectHideFlags: 0

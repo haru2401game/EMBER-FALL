@@ -92,7 +92,11 @@ public class EnemyAnimationController : MonoBehaviour
             return;
         }
 
+        // 内部の状態だけでなく、アニメーションも待機に戻す。
+        // 戻さないと、次に攻撃か移動をするまで怯みの最後のポーズで止まってしまう。
+        // （このあと同じフレームで攻撃などを始めた場合は、そちらのCrossFadeが優先される）
         currentMode = AnimationMode.Idle;
+        CrossFade(idleStateName);
     }
 
     private void CrossFade(string stateName)

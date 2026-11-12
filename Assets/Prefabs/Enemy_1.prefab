@@ -303,8 +303,15 @@ MonoBehaviour:
   patrolSampleRadius: 2
   attackRange: 1.8
   attackCooldown: 1.5
-  attackFallbackDuration: 1.2
+  attackWindow:
+    clip: {fileID: 4805240366591498833, guid: 21a998651bdf326429e37004e170b7d4, type: 3}
+    playbackSpeed: 1
+    duration: 1.13
+    hitStart: 0.1
+    hitEnd: 0.8
+  attackFallbackDuration: 2
   hurtFallbackDuration: 0.8
+  flinchCooldown: 2.5
 --- !u!114 &523245754831497253
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -366,6 +373,7 @@ MonoBehaviour:
   deathEffectOffset: {x: 0, y: 2, z: 0}
   damageNumberPrefab: {fileID: 6814029561285066208, guid: 3d84588f401fd03458ac6ae07c5413fd, type: 3}
   damageNumberOffset: {x: 0, y: 2, z: 0}
+  colliders: []
   enemyAI: {fileID: 3016654097405908921}
   animationController: {fileID: 523245754831497253}
   playerStats: {fileID: 0}
@@ -688,8 +696,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.34184116, y: 0.8918386, z: 0.061075695}
-  m_Center: {x: -0.97700924, y: 0.28485453, z: 0.48859432}
+  m_Size: {x: 0.5485778, y: 1.2461244, z: 0.061075993}
+  m_Center: {x: -0.97887194, y: 0.3745437, z: 0.48859715}
 --- !u!114 &39975730876792456
 MonoBehaviour:
   m_ObjectHideFlags: 0

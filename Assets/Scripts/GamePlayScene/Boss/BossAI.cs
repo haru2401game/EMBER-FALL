@@ -83,14 +83,9 @@ public class BossAI : MonoBehaviour
     private int enhancedDamage = 20;
 
     [Header("攻撃アニメーション")]
-    [SerializeField, Min(0.1f)]
-    private float attackDuration = 2.07f;
-
-    [SerializeField, Range(0f, 1f)]
-    private float hitStartTime = 0.25f;
-
-    [SerializeField, Range(0f, 1f)]
-    private float hitEndTime = 0.85f;
+    [Tooltip("攻撃の長さと、攻撃判定を出す区間（プレイヤー・雑魚と共通の仕組み）")]
+    [SerializeField]
+    private AttackHitWindow attackWindow = new AttackHitWindow(2.07f, 0.45f, 0.6f);
 
     [SerializeField, Min(0.1f)]
     private float attackFallbackDuration = 2.5f;
@@ -625,18 +620,13 @@ public class BossAI : MonoBehaviour
     private void UpdateAttack()
     {
         float elapsed = Time.time - attackStartTime;
-
-        float progress = Mathf.Clamp01(
-            elapsed / Mathf.Max(0.1f, attackDuration)
-        );
+        float progress = attackWindow.GetProgress(elapsed);
 
         // 攻撃中は回転しない。
         // 攻撃開始時の向きで範囲を固定し、予兆表示を見て横に避けられるようにする。
 
         // 攻撃判定開始
-        if (!hasTriggeredAttack &&
-            progress >= hitStartTime &&
-            progress < hitEndTime)
+        if (!hasTriggeredAttack && attackWindow.IsInHitWindow(progress))
         {
             TriggerAttack();
         }
@@ -645,7 +635,7 @@ public class BossAI : MonoBehaviour
         if (hasTriggeredAttack &&
             !hasEndedHitbox &&
             currentAttack != AttackType.Area &&
-            progress >= hitEndTime)
+            attackWindow.IsPastHitWindow(progress))
         {
             if (weaponHitbox != null)
                 weaponHitbox.EndAttack();
@@ -666,7 +656,7 @@ public class BossAI : MonoBehaviour
         }
 
         // アニメーション時間で終了判定
-        if (elapsed >= attackDuration ||
+        if (attackWindow.IsFinished(elapsed) ||
             elapsed >= attackFallbackDuration)
         {
             EndAttack();

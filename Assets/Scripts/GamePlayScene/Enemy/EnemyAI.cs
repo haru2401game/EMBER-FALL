@@ -29,10 +29,19 @@ public class EnemyAI : MonoBehaviour
     [Header("攻撃設定")]
     [SerializeField] private float attackRange = 1.8f;
     [SerializeField] private float attackCooldown = 1.5f;
-    [SerializeField] private float attackFallbackDuration = 1.2f;
+
+    [Tooltip("攻撃の長さと、攻撃判定を出す区間。武器を振り下ろしている間だけ判定を出す")]
+    [SerializeField] private AttackHitWindow attackWindow = new AttackHitWindow(1.13f, 0.35f, 0.6f);
+
+    [Tooltip("攻撃の終わりを判定できなかったときに、攻撃を打ち切る秒数（攻撃の長さより長くする）")]
+    [SerializeField] private float attackFallbackDuration = 2f;
 
     [Header("被ダメージ設定")]
     [SerializeField] private float hurtFallbackDuration = 0.8f;
+
+    [Tooltip("一度怯んでから、次に怯むようになるまでの秒数。" +
+             "この間は攻撃を受けても怯まないので、連続で殴るだけで一方的に倒せないようにする")]
+    [SerializeField, Min(0f)] private float flinchCooldown = 2.5f;
 
     private NavMeshAgent agent;
 
@@ -45,6 +54,13 @@ public class EnemyAI : MonoBehaviour
     private float lastAttackTime;
     private float attackStartTime;
     private float hurtStartTime;
+
+    // 今回の攻撃で、攻撃判定を出したか・消したか
+    private bool hasStartedHit;
+    private bool hasEndedHit;
+
+    // 次に怯むことができる時刻
+    private float nextFlinchTime;
 
     private bool isPlayerDetected;
     private bool isAttacking;
@@ -115,15 +131,15 @@ public class EnemyAI : MonoBehaviour
             }
         }
 
-        // 攻撃アニメーションの終了を待つ
+        // 攻撃中は、攻撃判定の区間を管理し、攻撃の終わりを待つ
         if (isAttacking)
         {
-            if (animationController != null &&
-                animationController.IsAttackAnimationFinished())
-            {
-                EndAttack();
-            }
-            else if (Time.time - attackStartTime >= attackFallbackDuration)
+            float elapsed = Time.time - attackStartTime;
+
+            UpdateAttackHitbox(elapsed);
+
+            if (attackWindow.IsFinished(elapsed) ||
+                elapsed >= Mathf.Max(attackFallbackDuration, attackWindow.Duration))
             {
                 EndAttack();
             }
@@ -368,10 +384,33 @@ public class EnemyAI : MonoBehaviour
         attackStartTime = Time.time;
         lastAttackTime = Time.time;
 
+        // 攻撃判定は振りかぶりの間は出さず、攻撃判定の区間に入ってから出す
+        hasStartedHit = false;
+        hasEndedHit = false;
+
         agent.isStopped = true;
 
-        weaponHitbox?.BeginAttack();
         animationController?.PlayAttack();
+    }
+
+    /// <summary>
+    /// 攻撃の進み具合に合わせて、攻撃判定を出す・消す。
+    /// </summary>
+    private void UpdateAttackHitbox(float elapsed)
+    {
+        float progress = attackWindow.GetProgress(elapsed);
+
+        if (!hasStartedHit && attackWindow.IsInHitWindow(progress))
+        {
+            weaponHitbox?.BeginAttack();
+            hasStartedHit = true;
+        }
+
+        if (hasStartedHit && !hasEndedHit && attackWindow.IsPastHitWindow(progress))
+        {
+            weaponHitbox?.EndAttack();
+            hasEndedHit = true;
+        }
     }
 
     private void EndAttack()
@@ -396,6 +435,15 @@ public class EnemyAI : MonoBehaviour
         {
             return;
         }
+
+        // 一度怯んだら、しばらくは怯まない（ダメージは受ける）。
+        // 攻撃も中断されないので、殴り続けていると反撃を受ける。
+        if (Time.time < nextFlinchTime)
+        {
+            return;
+        }
+
+        nextFlinchTime = Time.time + flinchCooldown;
 
         EndAttack();
 
