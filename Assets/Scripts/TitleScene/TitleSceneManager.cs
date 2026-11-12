@@ -20,6 +20,10 @@ public class TitleSceneManager : MonoBehaviour
     [Tooltip("未設定なら同じオブジェクトから探し、なければシーンから探す。どちらにもなければ自動で追加する")]
     [SerializeField] private SceneFader sceneFader;
 
+    [Header("演出")]
+    [Tooltip("タイトルの演出。ボタンが押されたら、ロゴとボタンを消す演出を始めてもらう（任意）")]
+    [SerializeField] private TitleIntroSequence titleIntro;
+
     private void Awake()
     {
         if (sceneFader == null)
@@ -51,7 +55,7 @@ public class TitleSceneManager : MonoBehaviour
         // 以前の進行状況を削除
         PlayerSaveData.DeleteSaveData();
 
-        sceneFader.FadeOutAndLoad(gameSceneName);
+        LoadGameScene();
     }
 
     /// <summary>
@@ -73,6 +77,18 @@ public class TitleSceneManager : MonoBehaviour
             UpdateContinueButton();
             return;
         }
+
+        LoadGameScene();
+    }
+
+    /// <summary>
+    /// ロゴとボタンを消す演出と、画面を暗くするフェードを同時に始めて、ゲームシーンへ切り替える。
+    /// </summary>
+    private void LoadGameScene()
+    {
+        // UnityのObjectは ?. だと未設定を正しく判定できないため、!= null で確認する
+        if (titleIntro != null)
+            titleIntro.PlayExit();
 
         sceneFader.FadeOutAndLoad(gameSceneName);
     }
