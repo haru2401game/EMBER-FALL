@@ -7,12 +7,14 @@ using UnityEngine.UI;
 /// ボタンの見た目の反応。
 /// ・カーソルを合わせる／キー操作で選ぶ：少し大きくなる
 /// ・押している間：少し縮む
+/// ・効果音：カーソルを合わせたとき・選んだときと、押したときに鳴らす
 /// 押せない状態のボタン（セーブデータがないときのCONTINUEや、演出中で押せないとき）は反応しない。
 /// </summary>
 public class ButtonUI : MonoBehaviour,
     IPointerEnterHandler, IPointerExitHandler,
     IPointerDownHandler, IPointerUpHandler,
-    ISelectHandler, IDeselectHandler
+    ISelectHandler, IDeselectHandler,
+    IPointerClickHandler, ISubmitHandler
 {
     [Header("拡大設定")]
     [SerializeField] private float hoverScale = 1.1f;
@@ -22,6 +24,9 @@ public class ButtonUI : MonoBehaviour,
 
     [Header("アニメーション設定")]
     [SerializeField] private float animationSpeed = 10f;
+
+    [Header("効果音")]
+    [SerializeField] private bool playSound = true;
 
     private RectTransform rectTransform;
     private Selectable selectable;
@@ -79,6 +84,9 @@ public class ButtonUI : MonoBehaviour,
     public void OnPointerEnter(PointerEventData eventData)
     {
         isHovered = true;
+
+        if (IsInteractable())
+            PlaySe(SeId.UISelect);
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -103,10 +111,54 @@ public class ButtonUI : MonoBehaviour,
         // 数えると、クリックしたあとカーソルを離しても大きいまま残ってしまう。
         // キーやゲームパッドで選んだときだけ大きくする。
         isSelected = !(eventData is PointerEventData);
+
+        if (isSelected && IsInteractable())
+            PlaySe(SeId.UISelect);
     }
 
     public void OnDeselect(BaseEventData eventData)
     {
         isSelected = false;
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Left)
+            PlayDecideSound();
+    }
+
+    public void OnSubmit(BaseEventData eventData)
+    {
+        PlayDecideSound();
+    }
+
+    /// <summary>
+    /// 決定音を鳴らす。
+    /// 押した直後に、ボタンの処理（Button.onClick）で画面全体が押せない状態に変わることがあるため、
+    /// ここではボタン自体が押せる設定か（Selectable.interactable）だけを確認する。
+    /// 演出中などで画面全体が押せないときは、そもそもクリックが届かない。
+    /// </summary>
+    private void PlayDecideSound()
+    {
+        if (selectable != null && !selectable.interactable)
+            return;
+
+        PlaySe(SeId.UIDecide);
+    }
+
+    private bool IsInteractable()
+    {
+        return selectable == null || selectable.IsInteractable();
+    }
+
+    private void PlaySe(SeId id)
+    {
+        if (!playSound)
+            return;
+
+        AudioManager audioManager = AudioManager.Instance;
+
+        if (audioManager != null)
+            audioManager.PlaySe(id);
     }
 }

@@ -1210,6 +1210,7 @@ GameObject:
   - component: {fileID: 339923176}
   - component: {fileID: 339923175}
   - component: {fileID: 339923174}
+  - component: {fileID: 208226292}
   m_Layer: 5
   m_Name: TitleButton
   m_TagString: Untagged
@@ -2738,6 +2739,7 @@ GameObject:
   - component: {fileID: 783406498}
   - component: {fileID: 783406497}
   - component: {fileID: 783406496}
+  - component: {fileID: 1563931866}
   m_Layer: 5
   m_Name: RestartButton
   m_TagString: Untagged
@@ -3105,6 +3107,7 @@ GameObject:
   - component: {fileID: 1053821390}
   - component: {fileID: 1053821391}
   - component: {fileID: 1053821392}
+  - component: {fileID: 140309070}
   m_Layer: 0
   m_Name: ResultSceneManager
   m_TagString: Untagged
@@ -5694,6 +5697,52 @@ Transform:
   - {fileID: 15488172}
   m_Father: {fileID: 1719859644}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &140309070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1053821389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbf8fbe4427d4af98b0b3dc6d2592c9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneBGM
+  bgm: 4
+  fadeDuration: 1
+--- !u!114 &208226292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 339923172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6ae017e3491230449c2ee42a95821f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonUI
+  hoverScale: 1.1
+  pressedScale: 0.95
+  animationSpeed: 10
+  playSound: 1
+--- !u!114 &1563931866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 783406494}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6ae017e3491230449c2ee42a95821f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonUI
+  hoverScale: 1.1
+  pressedScale: 0.95
+  animationSpeed: 10
+  playSound: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

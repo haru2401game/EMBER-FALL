@@ -1280,6 +1280,7 @@ GameObject:
   m_Component:
   - component: {fileID: 123476951}
   - component: {fileID: 123476952}
+  - component: {fileID: 1239080684}
   m_Layer: 0
   m_Name: CombatFeedback
   m_TagString: Untagged
@@ -8580,6 +8581,7 @@ GameObject:
   - component: {fileID: 858864875}
   - component: {fileID: 858864876}
   - component: {fileID: 858864877}
+  - component: {fileID: 1091061139}
   m_Layer: 0
   m_Name: GamePlaySceneManager
   m_TagString: Untagged
@@ -22095,6 +22097,41 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4340555707901484, guid: 48ad265f338caaf4da3a864816595b22, type: 3}
   m_PrefabInstance: {fileID: 2144209362}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1091061139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 858864874}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbf8fbe4427d4af98b0b3dc6d2592c9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneBGM
+  bgm: 2
+  fadeDuration: 1
+--- !u!114 &1239080684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 123476950}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06bfbf2dd40144398c5f063918a76e87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BattleSoundFeedback
+  playerState: {fileID: 0}
+  playerCombat: {fileID: 0}
+  playerHealth: {fileID: 0}
+  bossAI: {fileID: 0}
+  bossHealth: {fileID: 0}
+  bossBgm: 3
+  fieldBgm: 2
+  bgmFadeDuration: 1
+  defeatBgmFadeDuration: 0.5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

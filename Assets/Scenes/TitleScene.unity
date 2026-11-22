@@ -3831,6 +3831,7 @@ GameObject:
   - component: {fileID: 1501658626}
   - component: {fileID: 1501658628}
   - component: {fileID: 1501658629}
+  - component: {fileID: 1344601913}
   m_Layer: 0
   m_Name: TitleSceneManager
   m_TagString: Untagged
@@ -5827,6 +5828,20 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4731548797671380, guid: 37bf6b4eaddee8d448771b63238e03d1, type: 3}
   m_PrefabInstance: {fileID: 2110514984}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1344601913
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1501658625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbf8fbe4427d4af98b0b3dc6d2592c9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneBGM
+  bgm: 1
+  fadeDuration: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

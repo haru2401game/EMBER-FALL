@@ -67,6 +67,14 @@ public class SceneFader : MonoBehaviour
         }
 
         isLoading = true;
+
+        // 画面が暗くなるのに合わせて、BGMも小さくして消す。
+        // 次のシーンのBGMは、そのシーンの SceneBGM が流し始める
+        AudioManager audioManager = AudioManager.Instance;
+
+        if (audioManager != null)
+            audioManager.StopBgm(fadeOutDuration);
+
         StopAllCoroutines();
         StartCoroutine(FadeOutAndLoadRoutine(sceneName));
     }

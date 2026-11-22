@@ -78,6 +78,12 @@ public class PlayerStateController : MonoBehaviour
     [SerializeField] private string hurtStateName = "Hurt";
     [SerializeField] private string deadStateName = "Dead";
 
+    /// <summary>
+    /// 剣を振り始めた（攻撃判定を出し始めた）ときに通知する。効果音などの演出に使う。
+    /// 構えの段階ではなく、実際に剣が動くタイミングに合わせている。
+    /// </summary>
+    public event System.Action OnAttackSwing;
+
     private Rigidbody rb;
     private CapsuleCollider capsuleCollider;
 
@@ -241,6 +247,8 @@ public class PlayerStateController : MonoBehaviour
         {
             playerCombat?.BeginAttack();
             hasStartedHit = true;
+
+            OnAttackSwing?.Invoke();
         }
 
         if (hasStartedHit && !hasEndedHit && attackWindow.IsPastHitWindow(progress))
