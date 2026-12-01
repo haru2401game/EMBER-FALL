@@ -55,6 +55,9 @@ public class TitleSceneManager : MonoBehaviour
         // 以前の進行状況を削除
         PlayerSaveData.DeleteSaveData();
 
+        // データを消したので、ランキングの最大レベルも1に戻す
+        UnityroomRanking.ReportMaxLevel(1);
+
         LoadGameScene();
     }
 
